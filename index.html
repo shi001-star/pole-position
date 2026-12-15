@@ -411,7 +411,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="1.2";
+const SURUM="1.3";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -793,10 +793,22 @@ function sadeTazele(){
   const ad=d.bas?'dur':'oynat',tus=$('sTus');
   if(tus.dataset.i!==ad){tus.dataset.i=ad;tus.ariaLabel=d.bas?'Duraklat':'Başlat';tus.replaceChildren(ikon(ad))}
 }
+// Ana kadran (Formula): 1 saatin altında dk:sn.salise, 1 saati geçince sa:dk:sn
+function sureYazi(g,h){
+  const t=h?Math.max(0,h-g):g;
+  if(["klasik","premium","pist","odak"].includes(ayar().tasarim)||t>=3600)return saat(h?Math.ceil(t):g);
+  const sn=Math.floor(t);return iki(Math.floor(sn/60))+":"+iki(sn%60)+"."+iki(Math.floor(t*100)%100);
+}
+function saliseDongusu(){
+  requestAnimationFrame(saliseDongusu);
+  const e=$("sure");if(!yuklendi||sayfa!=="sayac"||!e||!e.classList.contains("fSure"))return;
+  const d=durum();if(!d.bas)return;
+  const y=sureYazi(gecen(d),hedefSn(d));if(e.textContent!==y)e.textContent=y;
+}
 function tazele(){
   if(sayfa!=="sayac"||!$("sure"))return;
   const d=durum(),g=gecen(d),h=hedefSn(d);
-  $("sure").textContent=saat(h?Math.ceil(Math.max(0,h-g)):g);
+  $("sure").textContent=sureYazi(g,h);
   $("ust").textContent=d.ders;
   $("altyazi").textContent=d.mod==="pomo"?(d.mola?"mola":`${d.pomo+1}. pomodoro`):d.bas?"çalışıyor":g?"duraklatıldı":"hazır";
   document.title=d.bas?$("sure").textContent:"Pole Position";
@@ -985,6 +997,7 @@ function istatistikTazele(){
   if(sayfa!=="istatistik"||!d.bas||sn===sonSaniye)return;
   sonSaniye=sn;ciz();
 }
+requestAnimationFrame(saliseDongusu);
 setInterval(()=>{if(yuklendi){kontrol();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},250);
 </script>
 </body></html>
