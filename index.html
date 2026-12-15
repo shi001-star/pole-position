@@ -411,6 +411,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
+const SURUM="1.1";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -966,7 +967,8 @@ function ayarlar(){
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
     bolum("Sınavlar",s.length+" sınav",...sinavSatirlari,ad,el("label",{className:"soluk",htmlFor:"sinavTarih",textContent:"Sınav tarihi"}),tarih,el("label",{className:"soluk",htmlFor:"sinavSaat",textContent:"Sınav saati"}),saati,sinavEkle),
-    bolum("Yedek",kol?"Hesapta kayıtlı":"Bu cihazda",indir,el("p",{className:"soluk",textContent:"Yedekten geri yükle:"}),dosya));
+    bolum("Yedek",kol?"Hesapta kayıtlı":"Bu cihazda",indir,el("p",{className:"soluk",textContent:"Yedekten geri yükle:"}),dosya),
+    el("p",{className:"soluk orta",style:"margin:22px 0 4px",textContent:"Pole Position · Sürüm "+SURUM}));
 }
 [["sayac","Sayaç"],["istatistik","İstatistik"],["gecmis","Geçmiş"],["ayarlar","Ayarlar"]].forEach(([s,t])=>{
   const b=el("button",{onclick:()=>git(s)},ikon(s),t);b.dataset.s=s;$("alt").append(b)});
