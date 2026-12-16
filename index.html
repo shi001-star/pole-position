@@ -411,7 +411,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="1.3";
+const SURUM="1.4";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -588,8 +588,8 @@ function sayacFormula(){
   gauge.append(el('div',{className:'fRoz',style:'left:0'},el('span',{textContent:'Tur'}),el('b',{textContent:d.turlar.length+1})),el('div',{className:'fRoz',style:'right:0;text-align:right'},el('span',{textContent:'Pozisyon'}),el('b',{id:'pozK',textContent:'P'+poz})));
   const panel=el('div',{className:'fKart'},el('div',{className:'fUst'},el('span',{id:'ust'}),el('span',{id:'altyazi'})),
     el('div',{className:'fLeds',id:'leds'},...Array.from({length:15},()=>el('i'))),gauge,el('div',{className:'fSure',id:'sure'}));
-  const tus=(t,f)=>el('button',{className:'fTus',textContent:t,onclick:()=>{navigator.vibrate?.(10);f()}});
-  const bas=el('button',{className:'ana fBas',ariaLabel:'Başlat',onclick:()=>{navigator.vibrate?.(18);baslatDurdur()}},ikon(d.bas?'dur':'oynat'));
+  const tus=(t,f)=>el('button',{className:'fTus',textContent:t,onclick:()=>{f()}});
+  const bas=el('button',{className:'ana fBas',ariaLabel:'Başlat',onclick:()=>{baslatDurdur()}},ikon(d.bas?'dur':'oynat'));
   const kont=el('div',{className:'fKont'},
     el('div',{className:'kol'},tus('Tur',()=>{const x=durum();if(!x.bas){bildir('Tur için önce sayacı başlat.');return}x.turlar.push(gecen(x));koy('durum',x);ciz()}),tus('Bitir',bitir)),
     bas,
@@ -617,7 +617,7 @@ function sayacOdak(){
     el('div',{innerHTML:"<svg width='0' height='0' style='position:absolute'><circle id='yay'/></svg>"}));
   const kont=el('div',{className:'oKont'},
     el('button',{className:'g',textContent:'Sıfırla',onclick:async()=>{if(!basladi||await sor('Kaydetmeden sıfırlansın mı?'))sifirla(durum(),{mola:false})}}),
-    el('button',{className:'ana b',textContent:d.bas?'Duraklat':basladi?'Devam et':'Başlat',onclick:()=>{navigator.vibrate?.(15);baslatDurdur()}}),
+    el('button',{className:'ana b',textContent:d.bas?'Duraklat':basladi?'Devam et':'Başlat',onclick:()=>{baslatDurdur()}}),
     el('button',{className:'g',textContent:'Bitir',onclick:bitir}));
   const alt=sira(dugme('Tur al',()=>{const x=durum();if(!x.bas){bildir('Tur için önce sayacı başlat.');return}x.turlar.push(gecen(x));koy('durum',x);ciz()},'hap'),
     dugme('Odak modu',sadeMod,'hap'));
@@ -670,7 +670,7 @@ function dersListesi(secili,sec){
   kutu.onclick=e=>{if(e.target===kutu)kapat()};kutu.oncancel=()=>kutu.remove();
   kutu.append(el('div',{className:'dersIc'},el('div',{className:'tutamac'}),
     ...dersler().map(x=>{const sn=bugunSure(x);
-      return el('button',{className:'dersSec'+(x===secili?' secili':''),type:'button',onclick:()=>{kapat();navigator.vibrate?.(10);sec(x)}},
+      return el('button',{className:'dersSec'+(x===secili?' secili':''),type:'button',onclick:()=>{kapat();sec(x)}},
         el('span',{textContent:x}),el('em',{textContent:sn?kisa(sn):''}))})));
   asagiKaydirKapat(kutu);
   document.body.append(kutu);kutu.showModal();
@@ -729,8 +729,8 @@ function sayacPist(){
   const panel=el('div',{className:'tPanel'},el('div',{className:'tUst'},el('span',{id:'ust'}),el('span',{id:'altyazi'})),
     el('div',{className:'leds',id:'leds'},...Array.from({length:15},()=>el('i'))),el('div',{className:'tSure',id:'sure'}),
     el('div',{innerHTML:"<svg width='0' height='0' style='position:absolute'><circle id='yay'/></svg>"}));
-  const bas=el('button',{className:'ana tBaslat',textContent:d.bas?'Duraklat':basladi?'Devam':'Başlat',onclick:()=>{navigator.vibrate?.(15);baslatDurdur()}});
-  const kucuk=(t,f)=>el('button',{className:'tKucuk',textContent:t,onclick:()=>{navigator.vibrate?.(10);f()}});
+  const bas=el('button',{className:'ana tBaslat',textContent:d.bas?'Duraklat':basladi?'Devam':'Başlat',onclick:()=>{baslatDurdur()}});
+  const kucuk=(t,f)=>el('button',{className:'tKucuk',textContent:t,onclick:()=>{f()}});
   const kontrol=el('div',{className:'tKont'},bas,el('div',{className:'tIzgara'},
     kucuk('Tur',()=>{const x=durum();if(!x.bas){bildir('Tur için önce sayacı başlat.');return}x.turlar.push(gecen(x));koy('durum',x);ciz()}),
     kucuk('Bitir',bitir),
@@ -751,7 +751,7 @@ function sayacPremium(){
   halka.innerHTML=`<svg viewBox='0 0 200 200'><defs><linearGradient id='pg' x1='0' y1='0' x2='1' y2='1'><stop offset='0' style='stop-color:var(--vurgu2)'/><stop offset='1' style='stop-color:var(--vurgu)'/></linearGradient></defs><circle cx='100' cy='100' r='94' fill='none' stroke='rgba(255,255,255,.07)' stroke-width='2.5'/><circle id='yay2' cx='100' cy='100' r='94' fill='none' stroke='url(#pg)' stroke-width='2.5' stroke-linecap='round' pathLength='100' stroke-dasharray='100' stroke-dashoffset='100' transform='rotate(-90 100 100)' style='transition:stroke-dashoffset .6s'/>${t}<circle cx='100' cy='100' r='72' fill='rgba(255,255,255,.025)' stroke='rgba(255,255,255,.08)' stroke-width='5'/><circle id='yay' cx='100' cy='100' r='72' fill='none' stroke-width='5' stroke-linecap='round' pathLength='100' stroke-dasharray='100' stroke-dashoffset='100' transform='rotate(-90 100 100)'/></svg>`;
   const dolu=d.mola&&d.pomo>0&&d.pomo%4===0?4:d.pomo%4;
   halka.append(el('div',{},el('div',{className:'pDers'},el('span',{id:'ust'})),el('div',{className:'pSure',id:'sure'}),el('div',{className:'pDurum',id:'altyazi'}),d.mod==='pomo'?el('div',{className:'pNokta'},...[0,1,2,3].map(i=>el('i',{className:i<dolu?'dolu':''}))):null));
-  const tus=(ad,etiket,f,sinif='')=>el('div',{className:'etiketli'},el('button',{className:'yuvarlak '+sinif,onclick:()=>{navigator.vibrate?.(12);f()},ariaLabel:etiket},ikon(ad)),el('span',{textContent:etiket}));
+  const tus=(ad,etiket,f,sinif='')=>el('div',{className:'etiketli'},el('button',{className:'yuvarlak '+sinif,onclick:()=>{f()},ariaLabel:etiket},ikon(ad)),el('span',{textContent:etiket}));
   const kumanda=el('div',{className:'pK'},
     tus('tur','Tur',()=>{const x=durum();if(!x.bas){bildir('Tur için önce sayacı başlat.');return}x.turlar.push(gecen(x));koy('durum',x);ciz()}),
     tus('sifirla','Sıfırla',async()=>{if(!basladi||await sor('Kaydetmeden sıfırlansın mı?'))sifirla(durum(),{mola:false})}),
@@ -777,7 +777,7 @@ function sadeMod(){
     el('div',{className:'sDers',id:'sDers'}),
     el('div',{},el('div',{className:'sSure',id:'sSure'}),el('div',{className:'sCizgi'},el('i',{id:'sDolu'})),el('div',{className:'sAlt',id:'sAlt'})),
     el('div',{className:'sKont'},
-      el('button',{className:'sTus',id:'sTus',onclick:()=>{navigator.vibrate?.(15);baslatDurdur();sadeTazele()}}),
+      el('button',{className:'sTus',id:'sTus',onclick:()=>{baslatDurdur();sadeTazele()}}),
       el('button',{className:'sCik',textContent:'Çıkış',onclick:()=>{kutu.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});ciz()}})));
   document.body.append(kutu);
   sadeTazele();uyandir();
