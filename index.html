@@ -369,10 +369,10 @@ function yedekSor(varsayilan){return new Promise(coz=>{const d=$("yedekD"),i=$("
   d.oncancel=()=>coz(null);d.showModal();i.focus();i.select()})}
 async function yedekKaydet(ad,veri){
   const blob=new Blob([veri],{type:"application/json"});
-  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:ad,types:[{description:"Yedek dosyası",accept:{"application/json":[".json"]}}]});const w=await h.createWritable();await w.write(blob);await w.close();return}catch(e){if(e.name==="AbortError")throw e}}
+  if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:ad,types:[{description:"Yedek dosyası",accept:{"application/json":[".json"]}}]});const w=await h.createWritable();await w.write(blob);await w.close();return h.name||null}catch(e){if(e.name==="AbortError")throw e}}
   const f=new File([blob],ad,{type:"application/json"});
-  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:ad});return}catch(e){if(e.name==="AbortError")throw e}}
-  await yerelIndirici.save({filename:ad,data:veri})}
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:ad});return null}catch(e){if(e.name==="AbortError")throw e}}
+  await yerelIndirici.save({filename:ad,data:veri});return null}
 // Oturumlar aylara bölünür, böylece tek belge büyümez
 function belgeler(){const h={};for(const [k,v] of Object.entries(bellek)){
   if(k!=="kayit"){h[k]=v;continue}
@@ -424,7 +424,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="1.6";
+const SURUM="1.7";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -985,7 +985,7 @@ function ayarlar(){
   const indir=indirici?el("button",{textContent:"Yedek al",className:"genis",onclick:async()=>{
     const v={};Object.entries(bellek).forEach(([k,d])=>v["dk_"+k]=d);
     const ad="ders_yedek_"+gun()+".json";
-    try{await yedekKaydet(ad,JSON.stringify(v));bildir("Yedek kaydedildi: "+ad)}
+    try{const secilen=await yedekKaydet(ad,JSON.stringify(v));bildir(secilen?"Yedek kaydedildi: "+secilen:"Yedek kaydedildi")}
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
