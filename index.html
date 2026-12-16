@@ -424,7 +424,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="1.8";
+const SURUM="1.9";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -466,7 +466,18 @@ function sifirla(d,degisim={}){
   koy("durum",Object.assign(d,{bas:0,birikmis:0,turlar:[],ilk:0},degisim));uyanik(false);if(document.fullscreenElement&&!$('sade'))document.exitFullscreen().catch(()=>{});ciz();
 }
 function bitir(){const d=durum();kaydet(d,gecen(d));sifirla(d,{mola:false})}
+// Gün bitince açık kalan oturum, başladığı günün 24.00'üne kadar kaydedilip otomatik bitirilir
+function gunSonuKontrol(){
+  const d=durum();if(!d.ilk)return false;
+  const g=new Date(d.ilk);g.setHours(24,0,0,0);const son=g.getTime();
+  if(Date.now()<son)return false;
+  let sn=d.birikmis/1000;if(d.bas&&d.bas<son)sn+=(son-d.bas)/1000;
+  const ders=d.ders,mola=d.mola;
+  kaydet(d,sn);sifirla(d,{mola:false});
+  if(!mola&&sn>=1)bildir("Gün bitti: "+ders+" oturumu otomatik bitirildi ("+kisa(Math.round(sn))+")");
+  return true}
 function kontrol(){
+  if(gunSonuKontrol())return;
   const d=durum(),h=hedefSn(d);
   if(!d.bas||!h||gecen(d)<h)return;
   kaydet(d,h);bip();
