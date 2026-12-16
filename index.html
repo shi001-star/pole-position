@@ -325,6 +325,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 <main id="ekran"></main><nav id="alt"></nav>
 <div id="bildirim" role="status" hidden></div>
 <dialog id="soru"><p id="soruMetni"></p><div class="sira"><button id="hayir">Vazgeç</button><button id="evet" class="ana">Evet</button></div></dialog>
+<dialog id="yedekD"><p style="margin:0 0 12px;font-weight:600">Yedeği kaydet</p><label class="soluk" for="yedekAd">Dosya adı</label><input id="yedekAd" autocomplete="off" style="width:100%;margin:6px 0 10px"><p class="soluk" style="margin:0 0 14px;font-size:12px">Kaydet'e basınca cihazının dosya seçicisi ya da paylaş menüsü açılır, kaydedeceğin yeri orada seçersin.</p><div class="sira"><button id="yedekIptal">Vazgeç</button><button id="yedekTamam" class="ana">Kaydet</button></div><button id="yedekIndir" class="genis" style="margin-top:10px">İndirilenler klasörüne indir</button></dialog>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -360,6 +361,18 @@ function bildir(t){$("bildirim").textContent=t;$("bildirim").hidden=false;clearT
 function sor(t){return new Promise(coz=>{const d=$("soru");if(d.open){coz(false);return}
   $("soruMetni").textContent=t;const bit=v=>{d.close();coz(v)};
   $("evet").onclick=()=>bit(true);$("hayir").onclick=()=>bit(false);d.oncancel=()=>coz(false);d.showModal()})}
+// Yedek: dosya adını ve kaydedilecek yeri kullanıcı seçer
+function yedekSor(varsayilan){return new Promise(coz=>{const d=$("yedekD"),i=$("yedekAd");
+  i.value=varsayilan;const ad=()=>((i.value.trim().replace(/[\\/:*?"<>|]+/g,"_").replace(/\.json$/i,""))||varsayilan)+".json";
+  const bit=v=>{d.close();coz(v)};
+  $("yedekIptal").onclick=()=>bit(null);$("yedekTamam").onclick=()=>bit({ad:ad(),mod:"sec"});$("yedekIndir").onclick=()=>bit({ad:ad(),mod:"indir"});
+  d.oncancel=()=>coz(null);d.showModal();i.focus();i.select()})}
+async function yedekKaydet(ad,veri){
+  const blob=new Blob([veri],{type:"application/json"});
+  if(window.showSaveFilePicker){const h=await showSaveFilePicker({suggestedName:ad,types:[{description:"Yedek dosyası",accept:{"application/json":[".json"]}}]});const w=await h.createWritable();await w.write(blob);await w.close();return}
+  const f=new File([blob],ad,{type:"application/json"});
+  if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:ad});return}
+  await yerelIndirici.save({filename:ad,data:veri})}
 // Oturumlar aylara bölünür, böylece tek belge büyümez
 function belgeler(){const h={};for(const [k,v] of Object.entries(bellek)){
   if(k!=="kayit"){h[k]=v;continue}
@@ -411,7 +424,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="1.4";
+const SURUM="1.5";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -969,9 +982,11 @@ function ayarlar(){
       if(!k.length)throw 0;const veri=k.map(x=>[x.slice(3),JSON.parse(v[x])]);
       if(!await sor("Mevcut veriler yedekle değiştirilsin mi?"))return;
       veri.forEach(([a,d])=>koy(a,d));ciz();bildir("Yedek yüklendi.")}catch{bildir("Geçerli bir yedek dosyası değil.")}};
-  const indir=indirici?el("button",{textContent:"Yedek indir",className:"genis",onclick:async()=>{
+  const indir=indirici?el("button",{textContent:"Yedek al",className:"genis",onclick:async()=>{
     const v={};Object.entries(bellek).forEach(([k,d])=>v["dk_"+k]=d);
-    try{await indirici.save({filename:"ders_yedek_"+gun()+".json",data:JSON.stringify(v)})}catch(e){if(e.code!=="declined")bildir("Yedek indirilemedi.")}}}):null;
+    const x=await yedekSor("ders_yedek_"+gun());if(!x)return;
+    try{if(x.mod==="indir")await yerelIndirici.save({filename:x.ad,data:JSON.stringify(v)});else await yedekKaydet(x.ad,JSON.stringify(v));bildir("Yedek kaydedildi: "+x.ad)}
+    catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',{klasik:'Klasik',premium:'Premium',pist:'Pist',odak:'Odak'}[a.tasarim]||'Formula',tasarimSec),
