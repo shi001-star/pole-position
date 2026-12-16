@@ -424,7 +424,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="1.7";
+const SURUM="1.8";
 const ayar=()=>Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -928,7 +928,9 @@ function gecmis(){
 
   const secili=gecmisGun||gun(),sayilar=new Map();
   k.forEach(x=>{const g=gun(x.zaman);sayilar.set(g,(sayilar.get(g)||0)+x.sure)});
-  let liste=[...new Set([gun(),...sayilar.keys()])].sort().reverse().slice(0,31);
+  // Bugünden ilk kayda kadar her gün sekme olur (çalışılmayan günler "–"), en fazla 31 gün
+  const ilk=[...sayilar.keys()].sort()[0]||gun();
+  let liste=[];for(let i=0;i<31;i++){const g=gun(new Date(Date.now()-i*864e5));liste.push(g);if(g<=ilk)break}
   if(!liste.includes(secili))liste.push(secili);
   const dun=gun(new Date(Date.now()-864e5));
   const etiketGun=(g,uzun)=>g===gun()?"Bugün":g===dun?"Dün":new Date(g+"T12:00").toLocaleDateString("tr-TR",uzun?{day:"numeric",month:"long",weekday:"long"}:{day:"numeric",month:"short"});
