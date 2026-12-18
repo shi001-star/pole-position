@@ -248,8 +248,10 @@ body.g-menu nav button.secili{flex-grow:2.1}
 /* 2. Düğmeler: basınca küçülür, bırakınca yaylanır */
 body.g-dokunus :is(.kAna,.kYan,.fBas,.fTus,.ana){transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent}
 body.g-dokunus :is(.kAna,.kYan,.fBas,.fTus,.ana):active{transform:scale(.93);transition-duration:.08s}
-body.g-dokunus .pop{animation:kPop .45s cubic-bezier(.3,1.4,.5,1)}
-@keyframes kPop{0%{transform:scale(.93)}55%{transform:scale(1.05)}100%{transform:scale(1)}}
+body.g-dokunus .pop{animation:kPop .55s cubic-bezier(.3,1.5,.5,1);position:relative}
+body.g-dokunus .pop::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--vurgu);pointer-events:none;animation:kHalka .7s ease-out forwards}
+@keyframes kHalka{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
+@keyframes kPop{0%{transform:scale(.9)}50%{transform:scale(1.08)}75%{transform:scale(.98)}100%{transform:scale(1)}}
 /* 3. İstatistik: parlak çizgiler */
 body.g-istat .ritim .yol{overflow:visible}
 body.g-istat .ritim .yol i{box-shadow:0 0 12px -1px color-mix(in srgb,var(--vurgu) 75%,transparent),inset 0 1px 0 rgba(255,255,255,.5)}
@@ -266,14 +268,14 @@ body.g-gecmis .gToplam{display:flex;align-items:baseline;font-size:56px;font-wei
 .gToplam small:last-child{margin-right:0}
 body.g-gecmis .gunBas::after{content:'';width:44px;height:2px;border-radius:2px;margin-top:4px;background:linear-gradient(90deg,transparent,var(--vurgu),transparent)}
 /* 5. Açılış: yumuşak belirme */
-body.g-acilis.acilis #ekran>*{animation:kAcil .75s cubic-bezier(.2,.7,.2,1) both}
-body.g-acilis.acilis #ekran>*:nth-child(2){animation-delay:.07s}
-body.g-acilis.acilis #ekran>*:nth-child(3){animation-delay:.14s}
-body.g-acilis.acilis #ekran>*:nth-child(4){animation-delay:.21s}
-body.g-acilis.acilis #ekran>*:nth-child(5){animation-delay:.28s}
-body.g-acilis.acilis #ekran>*:nth-child(n+6){animation-delay:.35s}
-body.g-acilis.acilis nav{animation:kAcil .75s .3s cubic-bezier(.2,.7,.2,1) both}
-@keyframes kAcil{from{opacity:0;transform:translateY(10px) scale(.985);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+body.g-acilis.acilis #ekran>*{animation:kAcil .6s cubic-bezier(.22,.8,.3,1) both;will-change:opacity,transform}
+body.g-acilis.acilis #ekran>*:nth-child(2){animation-delay:.05s}
+body.g-acilis.acilis #ekran>*:nth-child(3){animation-delay:.1s}
+body.g-acilis.acilis #ekran>*:nth-child(4){animation-delay:.15s}
+body.g-acilis.acilis #ekran>*:nth-child(5){animation-delay:.2s}
+body.g-acilis.acilis #ekran>*:nth-child(n+6){animation-delay:.25s}
+body.g-acilis.acilis nav{animation:kAcil .6s .2s cubic-bezier(.22,.8,.3,1) both}
+@keyframes kAcil{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){body.g-dokunus .pop,body.g-acilis.acilis #ekran>*,body.g-acilis.acilis nav{animation:none}}
 .fStrip b{display:block;font-size:19px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sKap{display:grid;gap:10px;margin:16px 0 4px}
@@ -480,7 +482,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.4";
+const SURUM="2.5";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -583,7 +585,7 @@ const satir=(ad,sag,alt)=>el("div",{className:"satir"},
 const silDugme=f=>el("button",{className:"silDugme",textContent:"Sil",onclick:f});
 // Görünüm ayrıntıları: Ayarlar'dan tek tek açılıp kapanır, hepsi varsayılan açık
 const GV_ILK={menu:1,dokunus:1,istat:1,gecmis:1,acilis:1};
-const gv=()=>Object.assign({},GV_ILK,ayar().gorunum||{});
+const gv=()=>GV_ILK;
 function gorunumUygula(){const g=gv();Object.keys(GV_ILK).forEach(k=>document.body.classList.toggle("g-"+k,!!g[k]))}
 let popSon=null,ilkCizildi=false,acilisT0=0;
 document.addEventListener("pointerdown",e=>{
@@ -881,7 +883,7 @@ let kdIz=null;
 function kadranIbre(g,h){
   const ib=$('kIbre');if(!ib)return;
   let kon=g%60;
-  if(acilisT0){const u=(performance.now()-acilisT0)/1100;if(u>=1)acilisT0=0;else kon=(60+kon)*(1-Math.pow(1-u,3))}
+  if(acilisT0){const u=(performance.now()-acilisT0)/1500;if(u>=1)acilisT0=0;else kon=(60+kon)*(1-Math.pow(1-u,4))}
   ib.setAttribute('transform','rotate('+(kon*6).toFixed(2)+' 160 160)');
   const [a,s]=sureParca(g,h),se=$('sure'),sa=$('salise'),sx=s?'.'+s:'';
   if(se.textContent!==a){se.textContent=a;se.classList.toggle('uzun',a.length>5)}
@@ -1147,14 +1149,9 @@ function ayarlar(){
     try{const secilen=await yedekKaydet(ad,JSON.stringify(v));bildir(secilen?"Yedek kaydedildi: "+secilen:"Yedek kaydedildi")}
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
-  const gAnahtarlar=[["menu","Alt menü sadeleşmesi","Seçili olmayan sekmelerde yazı gizlenir"],["dokunus","Düğme dokunuş hissi","Basınca küçülür, bırakınca yaylanır"],["istat","İstatistikte parlak çizgiler","Grafik ve ders çizgileri ışıldar"],["gecmis","Geçmişte büyük gün toplamı","Seçili günün süresi büyük rakamla"],["acilis","Açılış efekti","Bir sonraki açılışta görünür"]]
-    .map(([k,t,alt])=>{const dg=el("button",{className:"silDugme",textContent:gv()[k]?"Açık":"Kapalı",onclick:()=>{
-      const y=ayar();y.gorunum=Object.assign(gv(),{[k]:!gv()[k]});koy("ayar",y);dg.textContent=gv()[k]?"Açık":"Kapalı";gorunumUygula()}});
-      return satir(t,dg,alt)});
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',{klasik:'Klasik',premium:'Premium',kadran:'Kadran',odak:'Odak'}[a.tasarim]||'Formula',tasarimSec),
     bolum("Renk teması",secili,temalar),
-    bolum("Görünüm ayrıntıları",Object.values(gv()).filter(Boolean).length+" / 5 açık",...gAnahtarlar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
     bolum("Sınavlar",s.length+" sınav",...sinavSatirlari,ad,el("label",{className:"soluk",htmlFor:"sinavTarih",textContent:"Sınav tarihi"}),tarih,el("label",{className:"soluk",htmlFor:"sinavSaat",textContent:"Sınav saati"}),saati,sinavEkle),
