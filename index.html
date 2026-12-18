@@ -210,8 +210,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .kBez{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.3) 0 .7deg,transparent .7deg 3deg),conic-gradient(from 210deg,#17181c,#3b3e47,#1a1b1f,#4b4f5a,#131417,#393c44,#17181c);box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(0,0,0,.7),0 26px 40px -18px #000}
 .kYuz{position:absolute;inset:3.75%;border-radius:50%;background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.06),transparent 58%),repeating-conic-gradient(rgba(255,255,255,.026) 0 .8deg,transparent .8deg 2.4deg),radial-gradient(circle,#101114,#08080a 70%,#050506);box-shadow:0 0 0 1px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 12px 30px rgba(0,0,0,.75),inset 0 -2px 8px rgba(255,255,255,.035)}
 .kSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#kIzler{filter:drop-shadow(0 0 3px var(--vurgu))}
-#kIbre{filter:drop-shadow(0 0 4px var(--vurgu))}
+
 .kOrta{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:13px;text-align:center;pointer-events:none}
 .kDers{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:600;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:var(--vurgu2)}
 .kZaman{position:relative;display:inline-block;line-height:1}
@@ -476,7 +475,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.7";
+const SURUM="2.8";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -837,7 +836,7 @@ function sayacKadran(){
     <circle cx='160' cy='160' r='104' fill='none' stroke='rgba(255,255,255,.07)' stroke-width='1.4'/>
     <circle id='yay' cx='160' cy='160' r='104' fill='none' stroke-width='1.8' stroke-linecap='round' pathLength='100' stroke-dasharray='100' stroke-dashoffset='100' transform='rotate(-90 160 160)'/>
     <g id='kIzler'>${iz}</g>
-    <g id='kIbre'><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-width='2.2' stroke-linecap='round'/><circle cx='160' cy='17' r='3.6' fill='var(--vurgu2)'/></g>
+    <g id='kIbre'><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-opacity='.28' stroke-width='6' stroke-linecap='round'/><circle cx='160' cy='17' r='7' fill='var(--vurgu)' fill-opacity='.25'/><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-width='2.2' stroke-linecap='round'/><circle cx='160' cy='17' r='3.6' fill='var(--vurgu2)'/></g>
   </svg>`);
   sahne.append(
     el('div',{className:'kOrta'},
