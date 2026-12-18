@@ -268,15 +268,9 @@ body.g-gecmis .gToplam{display:flex;align-items:baseline;font-size:56px;font-wei
 .gToplam small:last-child{margin-right:0}
 body.g-gecmis .gunBas::after{content:'';width:44px;height:2px;border-radius:2px;margin-top:4px;background:linear-gradient(90deg,transparent,var(--vurgu),transparent)}
 /* 5. Açılış: yumuşak belirme */
-body.g-acilis.acilis #ekran>*{animation:kAcil .6s cubic-bezier(.22,.8,.3,1) both;will-change:opacity,transform}
-body.g-acilis.acilis #ekran>*:nth-child(2){animation-delay:.05s}
-body.g-acilis.acilis #ekran>*:nth-child(3){animation-delay:.1s}
-body.g-acilis.acilis #ekran>*:nth-child(4){animation-delay:.15s}
-body.g-acilis.acilis #ekran>*:nth-child(5){animation-delay:.2s}
-body.g-acilis.acilis #ekran>*:nth-child(n+6){animation-delay:.25s}
-body.g-acilis.acilis nav{animation:kAcil .6s .2s cubic-bezier(.22,.8,.3,1) both}
-@keyframes kAcil{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){body.g-dokunus .pop,body.g-acilis.acilis #ekran>*,body.g-acilis.acilis nav{animation:none}}
+body.g-acilis.acilis #ekran,body.g-acilis.acilis nav{animation:kAcil .5s ease-out both}
+@keyframes kAcil{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){body.g-dokunus .pop,body.g-acilis.acilis #ekran,body.g-acilis.acilis nav{animation:none}}
 .fStrip b{display:block;font-size:19px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sKap{display:grid;gap:10px;margin:16px 0 4px}
 .sKart{position:relative;overflow:hidden;padding:16px 16px 14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--vurgu) 20%,transparent);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--vurgu) 16%,transparent),transparent 60%),var(--kart)}
@@ -482,7 +476,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.6";
+const SURUM="2.7";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -890,7 +884,7 @@ function kadranIbre(g,h){
   if(sa.textContent!==sx)sa.textContent=sx;
   if(!kdIz||!kdIz[0]?.isConnected)kdIz=document.querySelectorAll('#kIzler .kL');
   const km=kon%60,iz=g>0||acilisT0;
-  kdIz.forEach((e,i)=>{let u=km-i;if(u<0)u+=60;const o=iz&&u<=14?1-u/14:0;e.setAttribute('opacity',o>.02?o.toFixed(2):'0')});
+  kdIz.forEach((e,i)=>{let u=km-i;if(u<0)u+=60;const o=iz&&u<=14?1-u/14:0,v=o>.02?o.toFixed(1):'0';if(e._o!==v){e._o=v;e.setAttribute('opacity',v)}});
 }
 // Saniyede birkaç kez: alt göstergeler ve durum
 function kadranTazele(d,g,h,bugun,hedef){
