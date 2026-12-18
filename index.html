@@ -445,7 +445,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.0";
+const SURUM="2.1";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -770,7 +770,7 @@ function sayacKadran(){
   const modlar=el('div',{className:'secici gizle'},...[['krono','Kronometre'],['pomo','Pomodoro'],['geri','Geri sayım']].map(([m,t])=>dugme(t,()=>{if(basladi){bildir('Önce Bitir veya Sıfırla tuşuna bas.');return}sifirla(durum(),{mod:m,mola:false})},d.mod===m?'secili':'')));
   const cipler=el('div',{className:'cipler gizle'},...dersler().map(x=>dugme(x,()=>{if(basladi){bildir('Ders değiştirmek için önce Bitir tuşuna bas.');return}d.ders=x;koy('durum',d);ciz()},d.ders===x?'secili':'')));
 
-  // Kadran: 60 çizgi, saat rakamları, çerçeve yazısı, ilerleme çizgisi, iz ve ibre
+  // Kadran: 60 çizgi, saat rakamları, ilerleme çizgisi, iz ve ibre
   let cizgi='',iz='',rakam='';
   for(let i=0;i<60;i++){
     const b=i%5===0,ortak=`<line x1='160' y1='19' x2='160' y2='${b?31:25}' transform='rotate(${i*6} 160 160)'`;
@@ -783,9 +783,6 @@ function sayacKadran(){
   }
   const sahne=el('div',{className:'kSahne'+(d.bas?' calisiyor':'')+(d.mola?' mola':''),id:'kd'},el('div',{className:'kHale'}),el('div',{className:'kBez'}),el('div',{className:'kYuz'}));
   sahne.insertAdjacentHTML('beforeend',`<svg class='kSvg' viewBox='0 0 320 320' aria-hidden='true'>
-    <defs><path id='kUst' d='M10 160a150 150 0 0 1 300 0'/><path id='kAlt' d='M3 160a157 157 0 0 0 314 0'/></defs>
-    <text font-size='6.4' font-weight='600' letter-spacing='3' fill='rgba(255,255,255,.42)'><textPath href='#kUst' startOffset='50%' text-anchor='middle'>POLE POSITION</textPath></text>
-    <text font-size='6.4' font-weight='600' letter-spacing='3' fill='rgba(255,255,255,.3)'><textPath href='#kAlt' startOffset='50%' text-anchor='middle'>CHRONOGRAPH · 1/100</textPath></text>
     ${cizgi}${rakam}
     <circle cx='160' cy='160' r='104' fill='none' stroke='rgba(255,255,255,.07)' stroke-width='1.4'/>
     <circle id='yay' cx='160' cy='160' r='104' fill='none' stroke-width='1.8' stroke-linecap='round' pathLength='100' stroke-dasharray='100' stroke-dashoffset='100' transform='rotate(-90 160 160)'/>
