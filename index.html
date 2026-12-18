@@ -445,7 +445,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.2";
+const SURUM="2.3";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -746,8 +746,9 @@ function hedefUyarisi(){
   const a=ayar();
   if(durum().bas||document.querySelector('.bayrak,dialog[open]'))return;
   const dunT=new Date();dunT.setDate(dunT.getDate()-1);
-  const bugun=gun(),dun=gun(dunT),gorulen=al('uyari',''),hedef=a.hedef*60;
-  const sureGun=g=>toplam(kayitlar().filter(k=>gun(k.zaman)===g));
+  const bugun=gun(),dun=gun(dunT),gorulen=al('uyari',''),hedef=a.hedef*60,d0=durum();
+  // Bitire basılmamış (duraklatılmış) oturum da bugünün süresine sayılır
+  const sureGun=g=>toplam(kayitlar().filter(k=>gun(k.zaman)===g))+(g===bugun&&!d0.mola?gecen(d0):0);
   let g='';
   if(new Date().getHours()>=a.uyari){if(gorulen!==bugun&&sureGun(bugun)<hedef)g=bugun}
   else if(gorulen<dun&&kayitlar().some(k=>gun(k.zaman)<=dun)&&sureGun(dun)<hedef)g=dun;
