@@ -445,7 +445,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.1";
+const SURUM="2.2";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -706,7 +706,7 @@ function dersSecici(secili,sec,kilitli){
   return el('button',{className:'dersKart gizle'+(kilitli?' kilitli':''),type:'button',ariaLabel:'Ders seç: '+secili,onclick:()=>{
       if(kilitli){bildir("Ders değiştirmek için önce Bitir'e bas.");return}
       dersListesi(secili,sec)}},
-    el('b',{textContent:secili}),sn?el('em',{textContent:'bugün '+kisa(sn)}):null);
+    el('b',{textContent:secili}),el('em',{textContent:sn?'bugün '+kisa(sn):'',hidden:!sn}));
 }
 function dersListesi(secili,sec){
   document.querySelector('.dersSayfa')?.remove();
@@ -929,6 +929,8 @@ function tazele(){
   $("yay").style.opacity=oran?1:0;
   if($('leds'))ledler(oran);
   const bugun=toplam(kayitlar().filter(k=>gun(k.zaman)===gun()))+(d.mola?0:g),hedef=ayar().hedef*60;
+  const dersBugun=document.querySelector('.dersKart em');
+  if(dersBugun){const sn=bugunSure(d.ders)+(d.mola?0:g);dersBugun.textContent=sn>=1?'bugün '+kisa(Math.floor(sn)):'';dersBugun.hidden=sn<1}
   if($('hedef'))$('hedef').textContent=`Günlük hedef   ${kisa(bugun)} / ${kisa(hedef)}`+(bugun>=hedef?"  ✓":"");
   if($('dolu'))$('dolu').style.width=Math.min(100,bugun/hedef*100)+'%';
   if($('yay2')){$('yay2').style.strokeDashoffset=100-Math.min(1,bugun/hedef)*100;$('yay2').style.opacity=bugun>0?1:0}
