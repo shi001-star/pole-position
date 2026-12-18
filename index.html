@@ -482,7 +482,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.5";
+const SURUM="2.6";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -883,7 +883,7 @@ let kdIz=null;
 function kadranIbre(g,h){
   const ib=$('kIbre');if(!ib)return;
   let kon=g%60;
-  if(acilisT0){const u=(performance.now()-acilisT0)/1500;if(u>=1)acilisT0=0;else kon=(60+kon)*(1-Math.pow(1-u,4))}
+  if(acilisT0){const u=(performance.now()-acilisT0)/2000;if(u>=1)acilisT0=0;else kon=(60+kon)*(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)}
   ib.setAttribute('transform','rotate('+(kon*6).toFixed(2)+' 160 160)');
   const [a,s]=sureParca(g,h),se=$('sure'),sa=$('salise'),sx=s?'.'+s:'';
   if(se.textContent!==a){se.textContent=a;se.classList.toggle('uzun',a.length>5)}
