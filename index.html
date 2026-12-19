@@ -489,7 +489,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="3.5";
+const SURUM="3.6";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -520,8 +520,10 @@ function kaydet(d,sn){
   if(sn<1||d.mola)return;
   const k=kayitlar();k.push({ders:d.ders,sure:Math.round(sn),zaman:d.ilk||Date.now()});koy("kayit",k);
 }
+function tamEkran(){try{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.({navigationUI:'hide'}).catch(()=>{})}catch{}}
 function baslatDurdur(){
   const d=durum();
+  if(!d.bas)tamEkran();
   try{ses??=new AudioContext();ses.resume()}catch{}
   if(d.bas){d.birikmis+=Date.now()-d.bas;d.bas=0;uyanik(false)}
   else{d.bas=Date.now();d.ilk||=d.bas;uyanik(true);}
