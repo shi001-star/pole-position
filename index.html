@@ -210,6 +210,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .kBez{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(rgba(0,0,0,.3) 0 .7deg,transparent .7deg 3deg),conic-gradient(from 210deg,#17181c,#3b3e47,#1a1b1f,#4b4f5a,#131417,#393c44,#17181c);box-shadow:0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(0,0,0,.7),0 26px 40px -18px #000}
 .kYuz{position:absolute;inset:3.75%;border-radius:50%;background:radial-gradient(circle at 50% 34%,rgba(255,255,255,.06),transparent 58%),repeating-conic-gradient(rgba(255,255,255,.026) 0 .8deg,transparent .8deg 2.4deg),radial-gradient(circle,#101114,#08080a 70%,#050506);box-shadow:0 0 0 1px rgba(0,0,0,.8),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 12px 30px rgba(0,0,0,.75),inset 0 -2px 8px rgba(255,255,255,.035)}
 .kSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kIbreS{will-change:transform;transform-origin:50% 50%}
 
 .kOrta{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:13px;text-align:center;pointer-events:none}
 .kDers{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;font-weight:600;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:var(--vurgu2)}
@@ -267,7 +268,7 @@ body.g-gecmis .gToplam{display:flex;align-items:baseline;font-size:56px;font-wei
 .gToplam small:last-child{margin-right:0}
 body.g-gecmis .gunBas::after{content:'';width:44px;height:2px;border-radius:2px;margin-top:4px;background:linear-gradient(90deg,transparent,var(--vurgu),transparent)}
 /* 5. Açılış: yumuşak belirme */
-body.g-acilis.acilis #ekran,body.g-acilis.acilis nav{animation:kAcil .5s ease-out both}
+body.g-acilis.acilis #ekran{animation:kAcil .5s ease-out both}
 @keyframes kAcil{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.g-dokunus .pop,body.g-acilis.acilis #ekran,body.g-acilis.acilis nav{animation:none}}
 .fStrip b{display:block;font-size:19px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -475,7 +476,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="2.8";
+const SURUM="2.9";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -835,8 +836,9 @@ function sayacKadran(){
     ${cizgi}${rakam}
     <circle cx='160' cy='160' r='104' fill='none' stroke='rgba(255,255,255,.07)' stroke-width='1.4'/>
     <circle id='yay' cx='160' cy='160' r='104' fill='none' stroke-width='1.8' stroke-linecap='round' pathLength='100' stroke-dasharray='100' stroke-dashoffset='100' transform='rotate(-90 160 160)'/>
-    <g id='kIzler'>${iz}</g>
-    <g id='kIbre'><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-opacity='.28' stroke-width='6' stroke-linecap='round'/><circle cx='160' cy='17' r='7' fill='var(--vurgu)' fill-opacity='.25'/><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-width='2.2' stroke-linecap='round'/><circle cx='160' cy='17' r='3.6' fill='var(--vurgu2)'/></g>
+  </svg>
+  <svg class='kSvg' viewBox='0 0 320 320' aria-hidden='true'><g id='kIzler'>${iz}</g></svg>
+  <svg class='kSvg kIbreS' id='kIbreS' viewBox='0 0 320 320' aria-hidden='true'><g id='kIbre'><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-opacity='.28' stroke-width='6' stroke-linecap='round'/><circle cx='160' cy='17' r='7' fill='var(--vurgu)' fill-opacity='.25'/><line x1='160' y1='17' x2='160' y2='41' stroke='var(--vurgu)' stroke-width='2.2' stroke-linecap='round'/><circle cx='160' cy='17' r='3.6' fill='var(--vurgu2)'/></g>
   </svg>`);
   sahne.append(
     el('div',{className:'kOrta'},
@@ -874,10 +876,10 @@ function sayacKadran(){
 let kdIz=null;
 // Her karede çağrılır: ibre, iz ve süre yazısı
 function kadranIbre(g,h){
-  const ib=$('kIbre');if(!ib)return;
+  const ib=$('kIbreS');if(!ib)return;
   let kon=g%60;
   if(acilisT0){const u=(performance.now()-acilisT0)/2000;if(u>=1)acilisT0=0;else kon=(60+kon)*(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)}
-  ib.setAttribute('transform','rotate('+(kon*6).toFixed(2)+' 160 160)');
+  ib.style.transform='rotate('+(kon*6).toFixed(2)+'deg)';
   const [a,s]=sureParca(g,h),se=$('sure'),sa=$('salise'),sx=s?'.'+s:'';
   if(se.textContent!==a){se.textContent=a;se.classList.toggle('uzun',a.length>5)}
   if(sa.textContent!==sx)sa.textContent=sx;
