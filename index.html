@@ -495,7 +495,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.1";
+const SURUM="4.0";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -503,6 +503,10 @@ const SURUM="4.1";
   document.documentElement.classList.add('kilit');ayarla();
   addEventListener('resize',ayarla);
   addEventListener('orientationchange',()=>{en=0;setTimeout(ayarla,300)});
+  // Tam ekran: çubuklar çekilince tam ekrandan çıkılırsa ilk dokunuşta geri girilir
+  const tam=()=>{if(document.fullscreenElement||!document.documentElement.requestFullscreen)return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}};
+  addEventListener('pointerup',tam,true);
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setTimeout(tam,50)});
 })();
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
