@@ -473,7 +473,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="3.0";
+const SURUM="3.1";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
@@ -649,6 +649,7 @@ function sayacEkrani(){
   }
 }
 function sinavKarti(){
+  if(!al('sinavTohum',0)){koy('sinavTohum',1);if(!al('sinav',[]).length)koy('sinav',[{ad:'TYT',tarih:'2027-06-19',saat:''},{ad:'AYT',tarih:'2027-06-20',saat:''}])}
   const simdi=Date.now();
   const sin=al('sinav',[]).map(x=>({ad:x.ad,saat:x.saat,t:new Date(x.tarih+'T'+(x.saat||'00:00')+':00').getTime()})).filter(x=>x.t-simdi>-864e5).sort((a,b)=>a.t-b.t).slice(0,2);
   if(!sin.length)return null;
