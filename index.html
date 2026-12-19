@@ -373,6 +373,12 @@ dialog.dersSayfa{margin:auto auto 0;width:100%;max-width:520px;max-height:78vh;p
 .sade{position:fixed;inset:0;z-index:40;background:var(--arka);display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 40px);touch-action:none}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{touch-action:pan-x pan-y}
+/* Sistem çubukları (durum/gezinme) çekilince düzen kaymasın: yükseklik en büyük değerde kilitli, çubuklar üstüne biner */
+html.kilit body{min-height:var(--tamH)}
+html.kilit body.odakli{height:var(--tamH)}
+html.kilit nav{bottom:auto;top:calc(var(--tamH) - 14px - env(safe-area-inset-bottom,0px));transform:translateY(-100%)}
+html.kilit #bildirim{bottom:auto;top:calc(var(--tamH) - 100px - env(safe-area-inset-bottom,0px));transform:translateY(-100%)}
+html.kilit :is(.masa,.sade,.bayrak){bottom:auto;height:var(--tamH)}
 input,textarea{-webkit-user-select:text;user-select:text}
 .sade .sDers{font-size:12px;letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:var(--soluk)}
 .sade .sSure{font-family:system-ui,sans-serif;font-weight:200;font-size:min(26vw,34vh);line-height:1;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -489,7 +495,15 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="3.8";
+const SURUM="3.9";
+// Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
+(function(){
+  if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
+  let en=0;const ayarla=()=>{const h=Math.round(innerHeight);if(h>en){en=h;document.documentElement.style.setProperty('--tamH',en+'px')}};
+  document.documentElement.classList.add('kilit');ayarla();
+  addEventListener('resize',ayarla);
+  addEventListener('orientationchange',()=>{en=0;setTimeout(ayarla,300)});
+})();
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
