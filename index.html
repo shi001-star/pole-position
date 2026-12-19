@@ -241,8 +241,9 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .kDeg{font-size:11.5px;color:var(--yazi);font-variant-numeric:tabular-nums;white-space:nowrap}
 @media (prefers-reduced-motion:reduce){.kSahne.calisiyor .kHale{animation:none}}
 /* Sayaç çalışırken sadece kronometre: menü ve ek kartlar gizlenir */
-html,body{overflow-x:hidden;overscroll-behavior:none}
+html,body{overflow-x:clip;overscroll-behavior-y:none}
 #ekran{overflow-x:clip}
+html:has(body.odakli){overflow:hidden}
 body.odakli{overflow:hidden;touch-action:none;height:100dvh}
 body.odakli nav,body.odakli .sKap,body.odakli .kKomp{display:none}
 body.odakli #ekran{padding-bottom:24px}
@@ -479,7 +480,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="3.3";
+const SURUM="3.4";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
