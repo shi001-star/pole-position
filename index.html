@@ -495,7 +495,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="3.9";
+const SURUM="3.10";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -503,6 +503,10 @@ const SURUM="3.9";
   document.documentElement.classList.add('kilit');ayarla();
   addEventListener('resize',ayarla);
   addEventListener('orientationchange',()=>{en=0;setTimeout(ayarla,300)});
+  // Tam ekran: çubuklar çekilince tam ekrandan çıkılırsa ilk dokunuşta geri girilir
+  const tam=()=>{if(document.fullscreenElement||!document.documentElement.requestFullscreen)return;try{document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}catch{}};
+  addEventListener('pointerup',tam,true);
+  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)setTimeout(tam,50)});
 })();
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
@@ -542,7 +546,7 @@ function baslatDurdur(){
   koy("durum",d);ciz();
 }
 function sifirla(d,degisim={}){
-  koy("durum",Object.assign(d,{bas:0,birikmis:0,turlar:[],ilk:0},degisim));uyanik(false);if(document.fullscreenElement&&!$('sade'))document.exitFullscreen().catch(()=>{});ciz();
+  koy("durum",Object.assign(d,{bas:0,birikmis:0,turlar:[],ilk:0},degisim));uyanik(false);ciz();
 }
 function bitir(){const d=durum();kaydet(d,gecen(d));sifirla(d,{mola:false})}
 // Gün bitince açık kalan oturum, başladığı günün 24.00'üne kadar kaydedilip otomatik bitirilir
@@ -989,7 +993,7 @@ function sadeMod(){
     el('div',{},el('div',{className:'sSure',id:'sSure'}),el('div',{className:'sCizgi'},el('i',{id:'sDolu'})),el('div',{className:'sAlt',id:'sAlt'})),
     el('div',{className:'sKont'},
       el('button',{className:'sTus',id:'sTus',onclick:()=>{baslatDurdur();sadeTazele()}}),
-      el('button',{className:'sCik',textContent:'Çıkış',onclick:()=>{kutu.remove();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});ciz()}})));
+      el('button',{className:'sCik',textContent:'Çıkış',onclick:()=>{kutu.remove();ciz()}})));
   document.body.append(kutu);
   sadeTazele();uyandir();
 }
