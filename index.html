@@ -247,7 +247,8 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .masa .mSn{font-size:.22em;color:var(--vurgu);font-weight:300;width:1.6em;text-align:left;margin-left:.15em}
 .masa .mAlt{font-size:13px;color:var(--soluk);letter-spacing:.08em;margin-top:18px}
 .masa .mKont{display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .8s}
-.masa.sakin .mKont,.masa.sakin .mGun{opacity:.25}
+.masa .mKont{transition:opacity 1.2s}
+.masa.sakin .mKont{opacity:0;pointer-events:none}
 .masa .mCik{background:none;border:0;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--soluk);padding:8px 20px}
 /* Sayaç çalışırken sadece kronometre: menü ve ek kartlar gizlenir */
 html,body{overflow-x:clip;overscroll-behavior-y:none}
@@ -497,7 +498,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.2";
+const SURUM="4.3";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -968,22 +969,20 @@ let sadeZaman;
 let masaZaman=null;
 function masaSaati(){
   if($('masa'))return;
-  const uyandir=()=>{const k=$('masa');if(!k)return;k.classList.remove('sakin');clearTimeout(masaZaman);masaZaman=setTimeout(()=>k.classList.add('sakin'),4000)};
+  const uyandir=()=>{const k=$('masa');if(!k)return;k._ilk=k.classList.contains('sakin');k.classList.remove('sakin');clearTimeout(masaZaman);masaZaman=setTimeout(()=>k.classList.add('sakin'),4000)};
   const kapat=()=>{kutu.remove();clearInterval(iv);clearTimeout(masaZaman);if(!durum().bas)uyanik(false)};
   const kutu=el('div',{id:'masa',className:'masa',onpointerdown:uyandir},
     el('div',{className:'mGun',id:'mGun'}),
-    el('div',{},el('div',{className:'mSaat'},el('span',{id:'mHm'}),el('span',{className:'mSn',id:'mSn'})),el('div',{className:'mAlt',id:'mAlt'})),
+    el('div',{},el('div',{className:'mSaat'},el('span',{id:'mHm'}),el('span',{className:'mSn',id:'mSn'})),),
     el('div',{className:'mKont'},
-      el('button',{className:'kAna',ariaLabel:'Başlat',onclick:()=>{kapat();baslatDurdur()}},ikon('oynat')),
-      el('button',{className:'mCik',textContent:'Çıkış',onclick:kapat})));
+      el('button',{className:'kAna',ariaLabel:'Başlat',onclick:()=>{if(kutu._ilk){kutu._ilk=false;return}kapat();baslatDurdur()}},ikon('oynat')),
+      el('button',{className:'mCik',textContent:'Çıkış',onclick:()=>{if(kutu._ilk){kutu._ilk=false;return}kapat()}})));
   const tik=()=>{
     if(!kutu.isConnected){clearInterval(iv);return}
-    const n=new Date(),d=durum();
+    const n=new Date();
     $('mHm').textContent=iki(n.getHours())+':'+iki(n.getMinutes());
     $('mSn').textContent=iki(n.getSeconds());
     $('mGun').textContent=n.toLocaleDateString('tr-TR',{weekday:'long',day:'numeric',month:'long'});
-    const bugun=toplam(kayitlar().filter(k=>gun(k.zaman)===gun()))+(d.mola?0:gecen(d));
-    $('mAlt').textContent='Bugün '+kisa(bugun)+' · '+d.ders;
   };
   const iv=setInterval(tik,500);
   document.body.append(kutu);tik();uyandir();uyanik(true);
