@@ -440,6 +440,7 @@ function yedekSor(varsayilan){return new Promise(coz=>{const d=$("yedekD"),i=$("
   $("yedekIptal").onclick=()=>bit(null);$("yedekTamam").onclick=()=>bit({ad:ad(),mod:"sec"});$("yedekIndir").onclick=()=>bit({ad:ad(),mod:"indir"});
   d.oncancel=()=>coz(null);d.showModal();i.focus();i.select()})}
 async function yedekKaydet(ad,veri){
+  if(window.PolePos?.kaydet){return await new Promise((coz,red)=>{window.__yedekSonuc=(ok,adi)=>{if(ok)coz(adi||null);else red(Object.assign(new Error(adi?'hata':'iptal'),{name:adi?'Error':'AbortError'}))};window.PolePos.kaydet(ad,veri)})}
   const blob=new Blob([veri],{type:"application/json"});
   if(window.showSaveFilePicker){try{const h=await showSaveFilePicker({suggestedName:ad,types:[{description:"Yedek dosyası",accept:{"application/json":[".json"]}}]});const w=await h.createWritable();await w.write(blob);await w.close();return h.name||null}catch(e){if(e.name==="AbortError")throw e}}
   const f=new File([blob],ad,{type:"application/json"});
@@ -496,7 +497,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.1";
+const SURUM="4.2";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -530,6 +531,7 @@ function bip(){
   navigator.vibrate?.([300,150,300]);
 }
 async function uyanik(ac){
+  try{window.PolePos?.uyanik?.(!!ac)}catch{}
   try{if(ac){kilit=await navigator.wakeLock?.request("screen")}else{await kilit?.release();kilit=null}}catch{}
 }
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&durum().bas)uyanik(true)});

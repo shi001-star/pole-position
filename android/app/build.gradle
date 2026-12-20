@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.shi001.poleposition'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.shi001.poleposition'
+        minSdk 29
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        debug {
+            storeFile file('pp.jks')
+            storePassword 'poleposition'
+            keyAlias 'pp'
+            keyPassword 'poleposition'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
