@@ -266,6 +266,8 @@ body.g-menu nav button.secili{flex-grow:2.1}
 body.g-dokunus :is(.kAna,.kYan,.fBas,.fTus,.ana){transition:transform .45s cubic-bezier(.34,1.56,.64,1),box-shadow .3s;-webkit-tap-highlight-color:transparent}
 body.g-dokunus :is(.kAna,.kYan,.fBas,.fTus,.ana):active{transform:scale(.93);transition-duration:.08s}
 body.g-dokunus .pop{animation:kPop .55s cubic-bezier(.3,1.5,.5,1);position:relative}
+body.g-dokunus .pop::after{content:"";position:absolute;inset:0;border-radius:inherit;border:2px solid var(--vurgu);pointer-events:none;animation:kHalka .7s ease-out forwards}
+@keyframes kHalka{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(1.55)}}
 @keyframes kPop{0%{transform:scale(.9)}50%{transform:scale(1.08)}75%{transform:scale(.98)}100%{transform:scale(1)}}
 /* 3. İstatistik: parlak çizgiler */
 body.g-istat .ritim .yol{overflow:visible}
@@ -498,7 +500,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.6";
+const SURUM="4.7";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
