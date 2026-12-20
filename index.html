@@ -498,7 +498,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.4";
+const SURUM="4.5";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1218,6 +1218,14 @@ function ayarlar(){
 document.body.classList.add("acilis");
 $("ekran").append(el("p",{className:"soluk orta",textContent:"Kayıtların yükleniyor"}));
 baglan();
+// Yeni sürüm kontrolü: uygulamaya dönünce ve her 3 dakikada bir en yeni sürüme bakar, sayaç çalışmıyorsa yeniler
+async function surumBak(){
+  try{if(document.hidden||durum().bas)return;
+    const t=await (await fetch('index.html?k='+Date.now(),{cache:'no-store'})).text();
+    const m=t.match(/const SURUM="([^"]+)"/);
+    if(m&&m[1]!==SURUM&&!durum().bas)location.reload()}catch{}
+}
+if(!window.claude){document.addEventListener('visibilitychange',()=>{if(!document.hidden)surumBak()});setInterval(surumBak,180000)}
 if(!window.claude){indirici=yerelIndirici;if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 // Ekran yakınlaştırma kapalı: iki parmakla büyütme çalışmaz, ekran sabit kalır
 ["gesturestart","gesturechange","gestureend"].forEach(o=>document.addEventListener(o,e=>e.preventDefault()));
