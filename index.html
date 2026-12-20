@@ -254,7 +254,6 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .masa .mDP{animation:mNab 2s ease-in-out infinite;margin:0 .02em;position:relative;top:-.04em}
 @keyframes mNab{0%,100%{opacity:1}50%{opacity:.22}}
 .masa .mSn{font-size:22px;font-size:5.5cqw;letter-spacing:.35em;padding-left:.35em;color:var(--vurgu2);font-weight:300;font-variant-numeric:tabular-nums}
-.masa .mAlt{font-size:13px;letter-spacing:.1em;color:var(--soluk)}
 .masa .mKont{display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .8s}
 .masa .mKont{transition:opacity 1.2s}
 .masa.sakin .mKont{opacity:0;pointer-events:none}
@@ -509,7 +508,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.9";
+const SURUM="5.0";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -988,7 +987,7 @@ function masaSaati(){
   halka.append(el('div',{className:'mOrta'},el('div',{className:'mSaat'},el('span',{id:'mSa'}),el('span',{className:'mDP',textContent:':'}),el('span',{id:'mDk'})),el('div',{className:'mSn',id:'mSn'})));
   const kutu=el('div',{id:'masa',className:'masa',onpointerdown:uyandir},
     el('div',{className:'mGun'},el('i'),el('span',{id:'mGun'}),el('i')),
-    el('div',{className:'mKap'},halka,el('div',{className:'mAlt',id:'mAlt'})),
+    el('div',{className:'mKap'},halka),
     el('div',{className:'mKont'},
       el('button',{className:'kAna',ariaLabel:'Başlat',onclick:()=>{if(kutu._ilk){kutu._ilk=false;return}kapat();baslatDurdur()}},ikon('oynat')),
       el('button',{className:'mCik',textContent:'Çıkış',onclick:()=>{if(kutu._ilk){kutu._ilk=false;return}kapat()}})));
@@ -998,12 +997,9 @@ function masaSaati(){
     $('mSa').textContent=iki(n.getHours());$('mDk').textContent=iki(n.getMinutes());$('mSn').textContent=iki(n.getSeconds());
     $('mGun').textContent=n.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});
     // Saniye halkası: dakika başında geri sarma animasyonu olmasın
-    const gecis=s<0.6?'none':'.5s linear';
     const y=$('mYay'),nk=$('mNokta');
     y.style.transition=s<0.6?'none':'stroke-dashoffset .5s linear';y.style.strokeDashoffset=100-s/60*100;
     nk.style.transition=s<0.6?'none':'transform .5s linear';nk.style.transform='rotate('+(s/60*360)+'deg)';
-    const d=durum(),b=toplam(kayitlar().filter(k=>gun(k.zaman)===gun()))+(d.mola?0:gecen(d)),hedef=ayar().hedef*60;
-    $('mAlt').textContent=b<60?'Bugün henüz çalışma yok':'Bugün '+kisa(Math.floor(b))+' · hedefin %'+Math.min(999,Math.round(b/hedef*100));
   };
   const iv=setInterval(tik,500);
   document.body.append(kutu);tik();uyandir();uyanik(true);
