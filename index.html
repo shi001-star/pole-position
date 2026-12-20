@@ -351,7 +351,8 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 var(--vurgu),0 10p
 .turSatir.hizli1{border-left-color:#b56bff;background:linear-gradient(90deg,rgba(181,107,255,.18),transparent 70%)}
 .turSatir.hizli1 i{background:#b56bff;color:#fff}
 .turSatir.hizli1>span{font-size:10px;font-weight:800;letter-spacing:.14em;color:#c995ff}
-.dersKart{width:100%;display:grid;justify-items:center;gap:4px;margin:12px 0 2px;padding:13px 16px;border:0;border-radius:0;background:none;border-bottom:1px solid var(--cizgi)}
+.dersKapsa{display:flex;justify-content:center;margin:12px 0 2px;border-bottom:1px solid var(--cizgi)}
+.dersKart{width:auto;max-width:100%;display:grid;justify-items:center;gap:4px;margin:0;padding:13px 16px;border:0;border-radius:0;background:none}
 .dersKart:active{transform:none;opacity:.7}
 .dersKart b{font:400 24px Georgia,serif;letter-spacing:.03em;overflow-wrap:anywhere}
 .dersKart b::after{content:'';display:inline-block;width:7px;height:7px;margin-left:12px;vertical-align:middle;position:relative;top:-3px;border-right:1.5px solid var(--vurgu2);border-bottom:1.5px solid var(--vurgu2);transform:rotate(45deg)}
@@ -495,7 +496,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.0";
+const SURUM="4.1";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -785,10 +786,10 @@ function turKarti(d){
 const bugunSure=x=>toplam(kayitlar().filter(k=>k.ders===x&&gun(k.zaman)===gun()));
 function dersSecici(secili,sec,kilitli){
   const sn=bugunSure(secili);
-  return el('button',{className:'dersKart gizle'+(kilitli?' kilitli':''),type:'button',ariaLabel:'Ders seç: '+secili,onclick:()=>{
+  return el('div',{className:'dersKapsa gizle'},el('button',{className:'dersKart'+(kilitli?' kilitli':''),type:'button',ariaLabel:'Ders seç: '+secili,onclick:()=>{
       if(kilitli){bildir("Ders değiştirmek için önce Bitir'e bas.");return}
       dersListesi(secili,sec)}},
-    el('b',{textContent:secili}),el('em',{textContent:sn?'bugün '+kisa(sn):'',hidden:!sn}));
+    el('b',{textContent:secili}),el('em',{textContent:sn?'bugün '+kisa(sn):'',hidden:!sn})));
 }
 function dersListesi(secili,sec){
   document.querySelector('.dersSayfa')?.remove();
