@@ -500,7 +500,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="4.7";
+const SURUM="4.8";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -645,7 +645,7 @@ function ciz(){
   tazele();
   scrollTo(0,kaydirma);
   popUygula();
-  if(yuklendi&&!ilkCizildi){ilkCizildi=true;if(sayfa==="sayac"&&ayar().tasarim==="kadran")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
+  if(yuklendi&&!ilkCizildi){ilkCizildi=true;{const son=al("sonSurum","");if(son&&son!==SURUM)setTimeout(()=>bildir("Güncellendi · Sürüm "+SURUM),900);if(son!==SURUM)koy("sonSurum",SURUM)}if(sayfa==="sayac"&&ayar().tasarim==="kadran")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
 }
 const ekle=(...c)=>$("ekran").append(...c);
 let baslikGunu="";
