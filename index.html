@@ -509,7 +509,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="5.8";
+const SURUM="5.9";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1173,9 +1173,11 @@ function gecmis(){
   // Bugünden ilk kayda kadar her gün sekme olur (çalışılmayan günler "–"), en fazla 31 gün
   const ilk=[...sayilar.keys()].sort()[0]||gun();
   let liste=[];for(let i=0;i<31;i++){const g=gun(new Date(Date.now()-i*864e5));liste.push(g);if(g<=ilk)break}
+  // 31 günden eskilerden yalnızca kaydı olan günler eklenir
+  liste.push(...[...sayilar.keys()].filter(g=>g<liste[liste.length-1]).sort().reverse());
   if(!liste.includes(secili))liste.push(secili);
   const dun=gun(new Date(Date.now()-864e5));
-  const etiketGun=(g,uzun)=>g===gun()?"Bugün":g===dun?"Dün":new Date(g+"T12:00").toLocaleDateString("tr-TR",uzun?{day:"numeric",month:"long",weekday:"long"}:{day:"numeric",month:"short"});
+  const etiketGun=(g,uzun)=>g===gun()?"Bugün":g===dun?"Dün":new Date(g+"T12:00").toLocaleDateString("tr-TR",uzun?{day:"numeric",month:"long",weekday:"long",year:g.slice(0,4)===gun().slice(0,4)?undefined:"numeric"}:{day:"numeric",month:"short",year:g.slice(0,4)===gun().slice(0,4)?undefined:"2-digit"});
   const sekme=el("div",{className:"gGunler"},...liste.map(g=>el("button",{type:"button",className:g===secili?"secili":"",onclick:()=>{gecmisGun=g;ciz()}},
     el("b",{textContent:etiketGun(g)}),el("small",{textContent:sayilar.get(g)?kisa(sayilar.get(g)):"–"}))));
   ekle(sekme);
@@ -1210,6 +1212,7 @@ function ayarlar(){
   const yeni=el("input",{placeholder:"Yeni ders adı"});
   const dersSatirlari=dersler().map((x,i)=>{
     const sil=silDugme(async()=>{
+      const d=durum();if((d.bas||d.birikmis)&&d.ders===x){bildir("Bu derste açık bir süre var. Önce Bitir veya Sıfırla.");return}
       const l=dersler();if(l.length>1&&await sor(x+" listeden silinsin mi?")){l.splice(i,1);koy("dersler",l);ciz()}});
     const duzenle=el("button",{className:"silDugme",textContent:"Düzenle",onclick:()=>{
       const g=el("input",{value:x,ariaLabel:x+" dersinin yeni adı"});
