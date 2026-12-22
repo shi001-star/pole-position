@@ -509,7 +509,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="6.0";
+const SURUM="6.1";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1151,6 +1151,8 @@ function istatistik(){
 
 }
 let elle={ders:"",dk:30},gecmisGun="";
+// Verilen günde, şu anki saate denk gelen zaman
+function gunZamani(g){const n=new Date(),t=new Date(g+"T12:00");t.setHours(n.getHours(),n.getMinutes(),n.getSeconds(),n.getMilliseconds());return t.getTime()}
 function gecmis(){
   const k=kayitlar();
   if(!dersler().includes(elle.ders))elle.ders=dersler()[0];
@@ -1162,14 +1164,17 @@ function gecmis(){
   const isaretle=()=>{elle.dk=dk.value;hizli.forEach(b=>b.className=b.textContent===dk.value?"secili":"")};
   dk.oninput=isaretle;
   const adim=f=>{dk.value=Math.min(1440,Math.max(5,(Number(dk.value)||0)+f));isaretle()};
-  ekle(bolum("Elle süre ekle","",el("div",{className:"orta"},cipler,
+  // Elle süre, sekmelerde seçili güne eklenir
+  const hedefGun=gecmisGun||gun();
+  const gunAdi=hedefGun===gun()?"":new Date(hedefGun+"T12:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
+  ekle(bolum("Elle süre ekle",gunAdi,el("div",{className:"orta"},cipler,
     el("div",{className:"sayac"},el("button",{textContent:"−",ariaLabel:"5 dakika azalt",onclick:()=>adim(-5)}),
       el("div",{},dk,el("div",{className:"etiket",textContent:"dakika"})),
       el("button",{textContent:"+",ariaLabel:"5 dakika artır",onclick:()=>adim(5)})),
     el("div",{className:"hizli"},...hizli),
-    el("button",{textContent:"Oturumu ekle",className:"ana genis",onclick:()=>{
+    el("button",{textContent:gunAdi?gunAdi+" gününe ekle":"Oturumu ekle",className:"ana genis",onclick:()=>{
       const v=Number(dk.value);if(!(v>0&&v<=1440)){bildir("1 ile 1440 arasında bir dakika yaz.");return}
-      const l=kayitlar();l.push({ders:elle.ders,sure:Math.round(v*60),zaman:Date.now()});koy("kayit",l);ciz();bildir("Oturum eklendi.")}}))));
+      const l=kayitlar();l.push({ders:elle.ders,sure:Math.round(v*60),zaman:gunZamani(gecmisGun||gun())});koy("kayit",l);ciz();bildir(gunAdi?gunAdi+" gününe eklendi.":"Oturum eklendi.")}}))));
 
   if(!k.length){ekle(el("div",{className:"bos"},ikon("sayac"),el("b",{textContent:"Henüz oturum yok"}),
     el("div",{className:"soluk",textContent:"Sayaçta çalışıp Bitir'e bastığında burada görünür."})));return}
