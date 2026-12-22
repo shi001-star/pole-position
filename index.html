@@ -507,7 +507,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="5.1";
+const SURUM="5.2";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -523,6 +523,16 @@ const SURUM="5.1";
 const ayar=()=>{const a=Object.assign({hedef:120,calisma:25,mola:5,uzun:15,geri:45,ses:true,tasarim:'formula',uyari:22},al("ayar",{}));if(a.tasarim==="pist")a.tasarim="kadran";return a};
 const dersler=()=>al("dersler",["Matematik","Türkçe","Fen","Sosyal","İngilizce"]);
 const kayitlar=()=>al("kayit",[]);
+// Kayıtlar dersi adıyla tutar: ad değişince yalnızca ad alanları güncellenir, süre ve zaman aynı kalır
+function dersAdiDegistir(eski,yeni){
+  const l=dersler(),k=kayitlar(),d=durum();
+  if(!l.includes(eski)||l.includes(yeni)||k.some(x=>x.ders===yeni))return false;
+  koy("dersler",l.map(x=>x===eski?yeni:x));
+  if(k.some(x=>x.ders===eski))koy("kayit",k.map(x=>x.ders===eski?{...x,ders:yeni}:x));
+  if(d.ders===eski){d.ders=yeni;koy("durum",d)}
+  if(elle.ders===eski)elle.ders=yeni;
+  return true;
+}
 // durum: mod, ders, bas (çalışıyorsa başlangıç anı), birikmis (ms), mola, tur sayısı, turlar
 const durum=()=>Object.assign({mod:"krono",ders:dersler()[0],bas:0,birikmis:0,mola:false,pomo:0,turlar:[],ilk:0},al("durum",{}));
 const gecen=d=>(d.birikmis+(d.bas?Date.now()-d.bas:0))/1000;
@@ -1196,8 +1206,19 @@ function ayarlar(){
 
   const tasarimSec=el('div',{className:'secici'},...[['formula','Formula'],['odak','Odak'],['kadran','Kadran'],['klasik','Klasik']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim||'formula')===k?'secili':'')));
   const yeni=el("input",{placeholder:"Yeni ders adı"});
-  const dersSatirlari=dersler().map((x,i)=>satir(x,silDugme(async()=>{
-    const l=dersler();if(l.length>1&&await sor(x+" listeden silinsin mi?")){l.splice(i,1);koy("dersler",l);ciz()}})));
+  const dersSatirlari=dersler().map((x,i)=>{
+    const sil=silDugme(async()=>{
+      const l=dersler();if(l.length>1&&await sor(x+" listeden silinsin mi?")){l.splice(i,1);koy("dersler",l);ciz()}});
+    const duzenle=el("button",{className:"silDugme",textContent:"Düzenle",onclick:()=>{
+      const g=el("input",{value:x,ariaLabel:x+" dersinin yeni adı"});
+      const kaydetAd=()=>{const v=g.value.trim();if(!v||v===x){ciz();return}
+        if(!dersAdiDegistir(x,v)){bildir("Bu adda bir ders ya da kayıt zaten var.");return}
+        ciz();bildir("Ders adı güncellendi.")};
+      g.onkeydown=e=>{if(e.key==="Enter")kaydetAd()};
+      satirEl.replaceChildren(g,el("button",{textContent:"Kaydet",className:"ana",style:"flex:none",onclick:kaydetAd}));
+      g.focus()}});
+    const satirEl=satir(x,el("div",{className:"sSag"},duzenle,sil));
+    return satirEl});
   const dersEkle=sira(yeni,el("button",{textContent:"Ekle",className:"ana",style:"flex:none",onclick:()=>{
     const v=yeni.value.trim(),l=dersler();if(v&&!l.includes(v)){l.push(v);koy("dersler",l);ciz()}}}));
 
