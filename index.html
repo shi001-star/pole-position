@@ -509,7 +509,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="6.1";
+const SURUM="6.2";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1199,7 +1199,10 @@ function gecmis(){
       el("i"),el("div",{},el("div",{textContent:x.ders}),el("div",{className:"soluk",
         textContent:new Date(x.zaman).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})})),
       el("span",{textContent:kisa(x.sure)}),
-      silDugme(async()=>{if(await sor("Bu oturum silinsin mi?")){k.splice(i,1);koy("kayit",k);ciz()}})))):
+      silDugme(async()=>{if(!await sor("Bu oturum silinsin mi?"))return;
+        // Onay beklerken yeni kayıt eklenmiş olabilir: güncel listeden yalnızca bu oturum silinir
+        const l=kayitlar(),j=l.findIndex(y=>y.zaman===x.zaman&&y.ders===x.ders&&y.sure===x.sure);
+        if(j>=0){l.splice(j,1);koy("kayit",l)}ciz()})))):
     el("div",{className:"kart orta soluk",textContent:secili===gun()?"Bugün henüz çalışma kaydı yok.":"Bu gün çalışma kaydı yok."}));
 }
 function ayarlar(){
@@ -1250,9 +1253,12 @@ function ayarlar(){
   dosya.onchange=async()=>{try{const v=JSON.parse(await dosya.files[0].text()),k=Object.keys(v).filter(x=>x.startsWith("dk_"));
       if(!k.length)throw 0;const veri=k.map(x=>[x.slice(3),JSON.parse(v[x])]);
       if(!await sor("Mevcut veriler yedekle değiştirilsin mi?"))return;
-      veri.forEach(([a,d])=>koy(a,d));ciz();bildir("Yedek yüklendi.")}catch{bildir("Geçerli bir yedek dosyası değil.")}};
+      // Yedekte çalışan sayaç varsa duraklatılmış gelir; süre yalnızca yedeğin alındığı ana kadar sayılır
+      let durdu=false;
+      veri.forEach(([a,d])=>{if(a==="durum"&&d?.bas){durdu=true;d={...d,birikmis:(d.birikmis||0)+(v.alinma?Math.max(0,v.alinma-d.bas):0),bas:0}}koy(a,d)});
+      if(durdu)uyanik(false);ciz();bildir(durdu?"Yedek yüklendi. Sayaç duraklatıldı.":"Yedek yüklendi.")}catch{bildir("Geçerli bir yedek dosyası değil.")}};
   const indir=indirici?el("button",{textContent:"Yedek al",className:"genis",onclick:async()=>{
-    const v={};Object.entries(bellek).forEach(([k,d])=>v["dk_"+k]=d);
+    const v={alinma:Date.now()};Object.entries(bellek).forEach(([k,d])=>v["dk_"+k]=d);
     const ad="ders_yedek_"+gun()+".json";
     try{const secilen=await yedekKaydet(ad,JSON.stringify(v));bildir(secilen?"Yedek kaydedildi: "+secilen:"Yedek kaydedildi")}
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
