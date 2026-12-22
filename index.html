@@ -509,7 +509,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="5.9";
+const SURUM="6.0";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -571,17 +571,23 @@ function baslatDurdur(){
   koy("durum",d);ciz();
 }
 function sifirla(d,degisim={}){
-  koy("durum",Object.assign(d,{bas:0,birikmis:0,turlar:[],ilk:0},degisim));uyanik(false);ciz();
+  koy("durum",Object.assign(d,{bas:0,birikmis:0,turlar:[],ilk:0,devir:false},degisim));uyanik(false);ciz();
 }
 function bitir(){const d=durum();kaydet(d,gecen(d));sifirla(d,{mola:false})}
-// Gün bitince açık kalan oturum, başladığı günün 24.00'üne kadar kaydedilip otomatik bitirilir
+// Gün bitince oturum, başladığı günün 24.00'üne kadar kaydedilir. Çalışan kronometre yeni günde saymayı sürdürür
+// (yalnızca bir kez: unutulan sayaç günlerce saymasın). Duraklatılmış, Pomodoro ve geri sayım oturumları biter.
 function gunSonuKontrol(){
   const d=durum();if(!d.ilk)return false;
   const g=new Date(d.ilk);g.setHours(24,0,0,0);const son=g.getTime();
   if(Date.now()<son)return false;
   let sn=d.birikmis/1000;if(d.bas&&d.bas<son)sn+=(son-d.bas)/1000;
   const ders=d.ders,mola=d.mola;
-  kaydet(d,sn);sifirla(d,{mola:false});
+  kaydet(d,sn);
+  if(d.bas&&d.mod==="krono"&&!d.devir&&Date.now()-son<864e5){
+    const bas=Math.max(d.bas,son);
+    koy("durum",Object.assign(d,{bas,ilk:bas,birikmis:0,turlar:[],devir:true}));ciz();
+    bildir("Yeni gün: sayaç devam ediyor.");return true}
+  sifirla(d,{mola:false});
   if(!mola&&sn>=1)bildir("Gün bitti: "+ders+" oturumu otomatik bitirildi ("+kisa(Math.round(sn))+")");
   return true}
 function kontrol(){
