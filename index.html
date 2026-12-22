@@ -321,6 +321,7 @@ body.g-gecmis .gunBas::after{content:'';width:44px;height:2px;border-radius:2px;
 @keyframes belir{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.bayrak,.bayrak .direk i{animation:none}}
 .haftaBas{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:center;margin-bottom:14px}
+.secici+.haftaBas{margin-top:16px}
 .haftaBas b{font-weight:600;color:var(--vurgu2)}
 .hOk{width:42px;height:42px;border-radius:50%;padding:0;flex:none;font-size:22px;line-height:1;background:none;color:var(--vurgu2)}
 .hOk:disabled{opacity:.25}
@@ -509,7 +510,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="5.3";
+const SURUM="5.4";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
