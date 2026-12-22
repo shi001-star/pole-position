@@ -225,8 +225,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .kAna{width:82px;height:82px;border-radius:50%;padding:0;display:grid;place-items:center;border:0;color:var(--uzeri);background:radial-gradient(circle at 32% 24%,var(--vurgu2),var(--vurgu) 62%,color-mix(in srgb,var(--vurgu) 55%,#000));box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 1px rgba(255,255,255,.16),0 0 0 7px color-mix(in srgb,var(--vurgu) 13%,transparent),0 18px 34px -10px color-mix(in srgb,var(--vurgu) 75%,transparent)}
 .kAna svg{width:32px;height:32px}
 .kIkinci{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:6px auto 0}
-.kIkinci button{display:flex;align-items:center;justify-content:center;gap:7px;height:38px;padding:0;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--yazi);border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 14px -10px #000}
-.kIkinci svg{width:15px;height:15px;flex:none;color:var(--vurgu2)}
+.kIkinci button{display:flex;align-items:center;justify-content:center;height:38px;padding:0;border-radius:99px;font-size:12.5px;font-weight:600;color:var(--vurgu2);border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 14px -10px #000}
 .kKomp{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:20px;padding-top:22px;border-top:1px solid var(--cizgi);text-align:center}
 .kKmp{display:grid;justify-items:center;align-content:start;gap:8px}
 .kMini{position:relative;width:min(27vw,92px);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 210deg,#17181c,#3b3e47,#1a1b1f,#4b4f5a,#131417,#393c44,#17181c);box-shadow:0 0 0 1px rgba(255,255,255,.08),0 12px 18px -12px #000}
@@ -510,7 +509,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="5.7";
+const SURUM="5.8";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -915,9 +914,9 @@ function sayacKadran(){
     el('div',{className:'etiketli'},el('button',{className:'kAna',ariaLabel:'Başlat veya duraklat',onclick:()=>{baslatDurdur()}},ikon(d.bas?'dur':'oynat')),el('span',{textContent:d.bas?'Duraklat':basladi?'Devam':'Başlat'})),
     yan('bitir','Bitir',bitir));
   const ikinci=el('div',{className:'kIkinci'},
-    el('button',{onclick:async()=>{if(!basladi||await sor('Kaydetmeden sıfırlansın mı?'))sifirla(durum(),{mola:false})}},ikon('sifirla'),'Sıfırla'),
-    el('button',{onclick:masaSaati},ikon('sayac'),'Saat'),
-    el('button',{onclick:sadeMod},ikon('odak'),'Odak'));
+    el('button',{onclick:async()=>{if(!basladi||await sor('Kaydetmeden sıfırlansın mı?'))sifirla(durum(),{mola:false})}},'Sıfırla'),
+    el('button',{onclick:masaSaati},'Saat'),
+    el('button',{onclick:sadeMod},'Odak'));
 
   // Alt göstergeler: küçük kadranlar
   const ts=d.turlar.map((t,i)=>t-(d.turlar[i-1]||0)),son=ts.length?saat(ts[ts.length-1]).slice(3):'–';
