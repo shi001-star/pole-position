@@ -198,8 +198,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 /* Sayaç çalışırken sadece kronometre: menü ve ek kartlar gizlenir */
 html,body{overflow-x:clip;overscroll-behavior-y:none}
 #ekran{overflow-x:clip}
-html:has(body.odakli){overflow:hidden}
-body.odakli{overflow:hidden;touch-action:none;height:100dvh}
+body.odakli{padding-bottom:24px}
 body.odakli nav,body.odakli .sKap,body.odakli .kKomp{display:none}
 body.odakli #ekran{padding-bottom:24px}
 /* ===== Görünüm ayrıntıları (Ayarlar'dan tek tek kapatılır) ===== */
@@ -325,7 +324,6 @@ body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{touch-action:pan-x pan-y}
 /* Sistem çubukları (durum/gezinme) çekilince düzen kaymasın: yükseklik en büyük değerde kilitli, çubuklar üstüne biner */
 html.kilit body{min-height:var(--tamH)}
-html.kilit body.odakli{height:var(--tamH)}
 html.kilit nav{bottom:auto;top:calc(var(--tamH) - 14px - env(safe-area-inset-bottom,0px));transform:translateY(-100%)}
 html.kilit #bildirim{bottom:auto;top:calc(var(--tamH) - 100px - env(safe-area-inset-bottom,0px));transform:translateY(-100%)}
 html.kilit :is(.masa,.sade,.bayrak){bottom:auto;height:var(--tamH)}
@@ -441,7 +439,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="6.3";
+const SURUM="6.4";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
