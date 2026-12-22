@@ -201,6 +201,27 @@ html,body{overflow-x:clip;overscroll-behavior-y:none}
 body.odakli{padding-bottom:24px}
 body.odakli nav,body.odakli .sKap,body.odakli .kKomp{display:none}
 body.odakli #ekran{padding-bottom:24px}
+/* ===== Gece Yarışı ===== */
+.pist{position:relative;margin:4px 8px 0}
+.pist~.gizle .fStrip{display:grid;grid-template-columns:repeat(3,1fr);margin-top:16px;padding:14px 0;border-radius:20px;border:1px solid var(--cizgi);background:var(--kart);text-align:center}
+.pist~.gizle .fStrip>div+div{border-left:1px solid var(--cizgi)}
+.pist~.gizle .fStrip b{display:block;font-size:19px;margin-top:5px;white-space:nowrap}
+.pist.mola{--vurgu:var(--yesil);--vurgu2:var(--yesil)}
+.pist svg{display:block;width:100%;overflow:visible;transform-origin:50% 60%}
+.pist.kos svg{transform:perspective(800px) rotateX(24deg)}
+.pist.yak svg{animation:pDal 1.3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pDal{from{transform:perspective(800px) rotateX(0) scale(.92)}}
+.pOrta{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:4px;pointer-events:none}
+.pOrta #sure{font-size:clamp(46px,15vw,60px);font-weight:800;font-style:italic;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 24px color-mix(in srgb,var(--vurgu) 55%,transparent)}
+.pOrta #salise{height:20px;font-size:18px;font-style:italic;color:var(--vurgu2);font-variant-numeric:tabular-nums}
+.isik{display:flex;justify-content:center;gap:12px;width:max-content;margin:12px auto 0;padding:8px 14px;border-radius:99px;background:#050506;border:1px solid var(--cizgi)}
+.isik i{width:16px;height:16px;border-radius:50%;background:#24100f}
+.isik.yak i{animation:pIsik var(--s) var(--g) linear}
+@keyframes pIsik{0%,99%{background:#ff2a1f;box-shadow:0 0 14px 3px #ff2a1f}}
+.sektor{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0 0}
+.sektor i{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.2em;text-align:center;color:var(--soluk);padding-top:7px;border-top:3px solid var(--kart2)}
+.sektor i.on{color:#c995ff;border-color:#b56bff}
+@media (prefers-reduced-motion:reduce){.pist.yak svg,.isik.yak i{animation:none}}
 /* ===== Görünüm ayrıntıları (Ayarlar'dan tek tek kapatılır) ===== */
 /* 1. Alt menü: sadece seçili sekmede yazı */
 body.g-menu nav button{align-content:center;transition:flex-grow .3s ease,background .25s,color .25s,font-size .25s,gap .25s}
@@ -439,7 +460,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="6.4";
+const SURUM="6.5";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -591,7 +612,7 @@ function ciz(){
   temaUygula();
   [...$("alt").children].forEach(b=>b.className=b.dataset.s===sayfa?"secili":"");
   $("ekran").replaceChildren();
-  ({sayac:sayacKadran,istatistik,gecmis,ayarlar})[sayfa]();
+  ({sayac:ayar().tasarim==='yaris'?sayacYaris:sayacKadran,istatistik,gecmis,ayarlar})[sayfa]();
   if(sayfa==="sayac"){
     const d=durum();
     $("ekran").querySelector(".cipler.gizle")?.replaceWith(dersSecici(d.ders,x=>{const y=durum();y.ders=x;koy("durum",y);ciz()},d.bas||d.birikmis));
@@ -715,6 +736,42 @@ function hedefUyarisi(){
     el('div',{className:'soluk',textContent:kisa(sn)+' / '+kisa(hedef)+'  ·  '+kisa(hedef-sn)+' eksik'}),
     el('button',{textContent:'Tamam',onclick:()=>kutu.remove()}));
   document.body.append(kutu);
+}
+// ---------- Gece Yarışı: pist, iz bırakan araç, start ışıkları ----------
+const PIST='M180 270H285C330 270 345 245 330 215S318 175 335 150S350 70 315 50S265 40 245 52S205 62 190 45S140 20 115 35S85 46 65 40S12 55 20 90S48 120 42 150S14 185 18 220S45 270 80 270Z';
+function sayacYaris(){
+  const d=durum(),basladi=d.bas||d.birikmis,yeni=d.bas&&Date.now()-d.bas<1200;
+  if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
+  const modlar=el('div',{className:'secici gizle'},...[['krono','Kronometre'],['pomo','Pomodoro'],['geri','Geri sayım']].map(([m,t])=>dugme(t,()=>{if(basladi){bildir('Önce Bitir veya Sıfırla tuşuna bas.');return}sifirla(durum(),{mod:m,mola:false})},d.mod===m?'secili':'')));
+  const isik=el('div',{className:'isik'+(yeni?' yak':'')},...[0,1,2,3,4].map(i=>{const e=el('i');e.style.setProperty('--g',i*.16+'s');e.style.setProperty('--s',(1.1-i*.16)+'s');return e}));
+  const yol=(renk,w,ek='')=>`<path d='${PIST}' fill='none' stroke='${renk}' stroke-width='${w}' ${ek}/>`;
+  let dama='';for(let i=0;i<8;i++)dama+=`<rect x='${176+(i%2)*4}' y='${262+Math.floor(i/2)*4}' width='4' height='4' fill='#fff'/><rect x='${180-(i%2)*4}' y='${262+Math.floor(i/2)*4}' width='4' height='4' fill='#000'/>`;
+  const pist=el('div',{className:'pist'+(d.bas?' kos':'')+(yeni?' yak':'')+(d.mola?' mola':''),id:'pist'});
+  pist.innerHTML=`<svg viewBox='0 0 360 295' aria-hidden='true'>${yol('var(--vurgu)',34,"opacity='.08'")}${yol('#eee',23)}${yol('#d91e18',23,"stroke-dasharray='9 9'")}${yol('#141519',18)}${yol('rgba(255,255,255,.16)',1,"stroke-dasharray='5 9'")}${dama}
+  <path id='yay' d='${PIST}' fill='none' stroke-width='3' pathLength='100' stroke-dasharray='100' style='filter:none;transition:none'/>
+  ${[[22,12,.16],[12,9,.35],[5,5,1]].map(([u,w,o])=>yol('var(--vurgu2)',w,`class='iz' data-u='${u}' pathLength='100' stroke-linecap='round' stroke-dasharray='${u} ${100-u}' opacity='${o}'`)).join('')}
+  <g id='arac'><circle r='15' fill='var(--vurgu)' opacity='.25'/><circle r='8' fill='var(--vurgu)'/><circle r='3.5' fill='#fff'/></g></svg>`;
+  pist.append(el('div',{className:'pOrta'},el('span',{id:'ust',hidden:true}),el('span',{id:'sure'}),el('span',{id:'salise'}),el('span',{className:'soluk',id:'altyazi'})));
+  const yan=(ad,etiket,f)=>el('div',{className:'etiketli'},el('button',{className:'kYan',ariaLabel:etiket,onclick:()=>{f()}},ikon(ad)),el('span',{textContent:etiket}));
+  const turAl=()=>{const x=durum();if(!x.bas){bildir('Tur için önce sayacı başlat.');return}x.turlar.push(gecen(x));koy('durum',x);ciz()};
+  const kont=el('div',{className:'kKont'},yan('tur','Tur',turAl),
+    el('div',{className:'etiketli'},el('button',{className:'kAna',ariaLabel:'Başlat veya duraklat',onclick:()=>{baslatDurdur()}},ikon(d.bas?'dur':'oynat')),el('span',{textContent:d.bas?'Duraklat':basladi?'Devam':'Başlat'})),
+    yan('bitir','Bitir',bitir));
+  const ikinci=el('div',{className:'kIkinci'},el('button',{onclick:async()=>{if(!basladi||await sor('Kaydetmeden sıfırlansın mı?'))sifirla(durum(),{mola:false})}},'Sıfırla'),el('button',{onclick:masaSaati},'Saat'),el('button',{onclick:sadeMod},'Odak'));
+  const hucre=(e,id)=>el('div',{},el('div',{className:'etiket',textContent:e}),el('b',{id,textContent:'–'}));
+  const ozet=el('div',{className:'gizle'},el('div',{className:'fStrip'},hucre('Bugün','bugunK'),hucre('Pozisyon','pozK'),hucre('Kalan','kalanK')),el('div',{className:'cubuk'},el('i',{id:'dolu'})));
+  ekle(...[modlar,el('div',{className:'cipler gizle'}),isik,pist,el('div',{className:'sektor'},...['S1','S2','S3'].map(t=>el('i',{textContent:t}))),kont,ikinci,turKarti(d),ozet,sinavKarti()].filter(Boolean));
+}
+// Araç, iz ve süre: her karede yalnızca birkaç özellik değişir
+function yarisCiz(g,h){
+  const yay=$('yay');let o=h?Math.min(1,g/h):(g%60)/60;
+  if(acilisT0){const u=(performance.now()-acilisT0)/1800;if(u>=1)acilisT0=0;else o=(1+o)*(1-Math.pow(1-u,3))}
+  const k=o%1,n=yay.getPointAtLength(k*yay.getTotalLength());
+  $('arac').setAttribute('transform',`translate(${n.x} ${n.y})`);
+  document.querySelectorAll('#pist .iz').forEach(e=>e.style.strokeDashoffset=e.dataset.u-k*100);
+  yay.style.strokeDashoffset=100-k*100;
+  const [a,sl]=sureParca(g,h);$('sure').textContent=a;$('salise').textContent=sl?'.'+sl:'';
+  document.querySelectorAll('.sektor i').forEach((e,i)=>e.classList.toggle('on',g>0&&o>=(i+1)/3-.001));
 }
 // ---------- Kadran: kronograf kadranı ----------
 // Çizgiler ilerlemeyi, ibre saniyeyi gösterir. Alt göstergeler: bugün, pozisyon, tur.
@@ -869,7 +926,7 @@ function saliseDongusu(){
   if(!yuklendi||sayfa!=="sayac")return;
   const e=$("sure");if(!e)return;
   const d=durum();if(!d.bas&&!acilisT0)return;
-  kadranIbre(gecen(d),hedefSn(d));
+  ($('pist')?yarisCiz:kadranIbre)(gecen(d),hedefSn(d));
 }
 function tazele(){
   if(sayfa!=="sayac"||!$("sure"))return;
@@ -891,6 +948,7 @@ function tazele(){
   if($('bugunK'))$('bugunK').textContent=kisa(bugun);
   if($('kalanK'))$('kalanK').textContent=bugun>=hedef?'Tamam ✓':kisa(hedef-bugun);
   if($('kd'))kadranTazele(d,g,h,bugun,hedef);
+  if($('pist'))yarisCiz(g,h);
 }
 // Büyük rakam, küçük birim: "3 sa 20 dk"
 function sureYaz(sn,sinif){
@@ -1069,6 +1127,7 @@ function ayarlar(){
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
+    bolum('Sayaç tasarımı',a.tasarim==='yaris'?'Gece Yarışı':'Kadran',el('div',{className:'secici'},...[['kadran','Kadran'],['yaris','Gece Yarışı']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim==='yaris')===(k==='yaris')?'secili':'')))),
     bolum("Renk teması",secili,temalar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
