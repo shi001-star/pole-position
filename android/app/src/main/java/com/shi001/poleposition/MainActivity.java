@@ -102,7 +102,10 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        moveTaskToBack(true);
+        // Sayfa kapatacak bir pencere bulursa "true" döner; yoksa uygulama arkaya alınır
+        web.evaluateJavascript("!!(window.geriTusu&&window.geriTusu())", s -> {
+            if (!"true".equals(s)) moveTaskToBack(true);
+        });
     }
 
     void jsCalistir(String kod) {

@@ -123,6 +123,11 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .oturum>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .oturum>span{font-weight:300;font-size:17px;white-space:nowrap}
 .oturum .silDugme{padding:6px 11px}
+.oturum>.oDuz{flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;background:none;border:0;border-radius:0;padding:0;margin:0;font:inherit;color:inherit}
+.duzDersler{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.duzDersler button{padding:10px 16px;border-radius:99px;background:none}
+.duzDersler button.secili{border-color:var(--vurgu);color:var(--vurgu2)}
+.tutamac:focus{outline:none}
 .bos{display:grid;justify-items:center;gap:8px;text-align:center;padding:40px 20px}
 .bos .ikon{width:36px;height:36px;color:var(--vurgu);margin-bottom:6px}
 
@@ -460,7 +465,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.1";
+const SURUM="7.2";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -487,7 +492,9 @@ function dersAdiDegistir(eski,yeni){
   return true;
 }
 // durum: mod, ders, bas (çalışıyorsa başlangıç anı), birikmis (ms), mola, tur sayısı, turlar
-const durum=()=>Object.assign({mod:"krono",ders:dersler()[0],bas:0,birikmis:0,mola:false,pomo:0,turlar:[],ilk:0},al("durum",{}));
+const durum=()=>{const d=Object.assign({mod:"krono",ders:dersler()[0],bas:0,birikmis:0,mola:false,pomo:0,turlar:[],ilk:0},al("durum",{}));
+  if(d.pomo&&!d.mola&&d.pomoGun!==gun())d.pomo=0; // pomodoro numarası her gün 1'den başlar
+  return d};
 const gecen=d=>(d.birikmis+(d.bas?Date.now()-d.bas:0))/1000;
 function hedefSn(d){const a=ayar();
   if(d.mod==="geri")return a.geri*60;
@@ -497,11 +504,14 @@ const toplam=(liste)=>liste.reduce((t,k)=>t+k.sure,0);
 
 // ---------- ses ve ekran ----------
 let ses,kilit;
+function sesHazirla(){try{ses??=new AudioContext();if(ses.state!=="running")ses.resume()}catch{}}
+document.addEventListener("pointerdown",()=>{if(durum().bas)sesHazirla()},true);
 function bip(){
-  if(!ayar().ses||!ses)return;
+  if(!ayar().ses)return;
+  navigator.vibrate?.([300,150,300]);
+  sesHazirla();if(!ses)return;
   for(let i=0;i<3;i++){const o=ses.createOscillator(),g=ses.createGain();o.connect(g);g.connect(ses.destination);
     o.frequency.value=880;g.gain.value=.3;o.start(ses.currentTime+i*.4);o.stop(ses.currentTime+i*.4+.25)}
-  navigator.vibrate?.([300,150,300]);
 }
 async function uyanik(ac){
   try{window.PolePos?.uyanik?.(!!ac)}catch{}
@@ -516,7 +526,7 @@ function kaydet(d,sn){
 }
 function baslatDurdur(){
   const d=durum();
-  try{ses??=new AudioContext();ses.resume()}catch{}
+  sesHazirla();
   if(d.bas){d.birikmis+=Date.now()-d.bas;d.bas=0;uyanik(false)}
   else{d.bas=Date.now();d.ilk||=d.bas;uyanik(true);}
   koy("durum",d);ciz();
@@ -532,7 +542,10 @@ function gunSonuKontrol(){
   const g=new Date(d.ilk);g.setHours(24,0,0,0);const son=g.getTime();
   if(Date.now()<son)return false;
   let sn=d.birikmis/1000;if(d.bas&&d.bas<son)sn+=(son-d.bas)/1000;
-  const ders=d.ders,mola=d.mola;
+  const ders=d.ders,mola=d.mola,h=hedefSn(d);
+  if(h){ // Pomodoro ve geri sayım en fazla kendi süresi kadar yazılır
+    if(d.mod==="pomo"&&!mola&&sn>=h){d.pomo++;d.pomoGun=gun(d.ilk)}
+    sn=Math.min(sn,h)}
   kaydet(d,sn);
   if(d.bas&&d.mod==="krono"&&!d.devir&&Date.now()-son<864e5){
     const bas=Math.max(d.bas,son);
@@ -546,7 +559,7 @@ function kontrol(){
   const d=durum(),h=hedefSn(d);
   if(!d.bas||!h||gecen(d)<h)return;
   kaydet(d,h);bip();
-  if(d.mod==="pomo"){if(!d.mola)d.pomo++;sifirla(d,{mola:!d.mola})}
+  if(d.mod==="pomo"){if(!d.mola){d.pomo++;d.pomoGun=gun()}sifirla(d,{mola:!d.mola})}
   else sifirla(d);
 }
 
@@ -622,7 +635,7 @@ function ciz(){
   tazele();
   scrollTo(0,kaydirma);
   popUygula();
-  if(yuklendi&&!ilkCizildi){ilkCizildi=true;{const son=al("sonSurum","");if(son&&son!==SURUM)setTimeout(()=>bildir("Güncellendi · Sürüm "+SURUM),900);if(son!==SURUM)koy("sonSurum",SURUM)}if(sayfa==="sayac")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
+  if(yuklendi&&!ilkCizildi){ilkCizildi=true;if(durum().bas){uyanik(true);sesHazirla()}{const son=al("sonSurum","");if(son&&son!==SURUM)setTimeout(()=>bildir("Güncellendi · Sürüm "+SURUM),900);if(son!==SURUM)koy("sonSurum",SURUM)}if(sayfa==="sayac")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
 }
 const ekle=(...c)=>$("ekran").append(...c);
 let baslikGunu="";
@@ -1061,8 +1074,8 @@ function gecmis(){
   const oturumlar=k.map((x,i)=>[x,i]).filter(c=>gun(c[0].zaman)===secili).sort((a,b)=>b[0].zaman-a[0].zaman);
   ekle(el("div",{className:"gunBas"},el("span",{className:"etiket",textContent:etiketGun(secili,true)}),el("b",{textContent:kisa(sayilar.get(secili)||0)}),sureYaz(sayilar.get(secili)||0,"gToplam")),
     oturumlar.length?el("div",{className:"kart oturumlar"},...oturumlar.map(([x,i])=>el("div",{className:"oturum"},
-      el("i"),el("div",{},el("div",{textContent:x.ders}),el("div",{className:"soluk",
-        textContent:new Date(x.zaman).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})})),
+      el("i"),el("button",{type:"button",className:"oDuz",ariaLabel:x.ders+" oturumunu düzenle",onclick:()=>oturumDuzenle(x)},el("div",{textContent:x.ders}),el("div",{className:"soluk",
+        textContent:new Date(x.zaman).toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"})+"  ·  düzenle"})),
       el("span",{textContent:kisa(x.sure)}),
       silDugme(async()=>{if(!await sor("Bu oturum silinsin mi?"))return;
         // Onay beklerken yeni kayıt eklenmiş olabilir: güncel listeden yalnızca bu oturum silinir
@@ -1070,6 +1083,36 @@ function gecmis(){
         if(j>=0){l.splice(j,1);koy("kayit",l)}ciz()})))):
     el("div",{className:"kart orta soluk",textContent:secili===gun()?"Bugün henüz çalışma kaydı yok.":"Bu gün çalışma kaydı yok."}));
 }
+// Geçmişteki bir oturumun dersini ve süresini değiştirme
+function oturumDuzenle(x){
+  document.querySelector('.dersSayfa')?.remove();
+  const kutu=el('dialog',{className:'dersSayfa'});
+  const kapat=()=>{kutu.close();kutu.remove()};
+  kutu.onclick=e=>{if(e.target===kutu)kapat()};kutu.oncancel=()=>kutu.remove();
+  let ders=x.ders;const ilkDk=Math.max(1,Math.round(x.sure/60));
+  const liste=dersler().includes(x.ders)?dersler():[x.ders,...dersler()];
+  const secim=el('div',{className:'duzDersler'},...liste.map(a=>el('button',{type:'button',textContent:a,className:a===ders?'secili':'',onclick:e=>{ders=a;[...secim.children].forEach(b=>b.className=b===e.currentTarget?'secili':'')}})));
+  const dk=el('input',{type:'number',min:1,max:1440,value:ilkDk,ariaLabel:'Dakika',className:'sayi'});
+  const kaydetDegisim=()=>{
+    const v=Number(dk.value);if(!(v>=1&&v<=1440)){bildir('1 ile 1440 arasında bir dakika yaz.');return}
+    const l=kayitlar(),j=l.findIndex(y=>y.zaman===x.zaman&&y.ders===x.ders&&y.sure===x.sure);
+    if(j>=0){l[j]={...l[j],ders,sure:v===ilkDk?x.sure:Math.round(v*60)};koy('kayit',l)}
+    kapat();ciz();bildir('Oturum güncellendi.')};
+  kutu.append(el('div',{className:'dersIc'},el('div',{className:'tutamac',tabIndex:0}),baslik('Oturumu düzenle'),secim,
+    satir('Süre (dakika)',dk),el('button',{type:'button',className:'ana genis',textContent:'Kaydet',onclick:kaydetDegisim})));
+  asagiKaydirKapat(kutu);
+  document.body.append(kutu);kutu.showModal();kutu.querySelector('.tutamac').focus();
+}
+// Telefonun geri tuşu (APK): önce açık pencereyi kapatır, sonra Sayaç sayfasına döner
+window.geriTusu=()=>{
+  if($('soru').open){$('hayir').click();return true}
+  const liste=document.querySelector('.dersSayfa');if(liste){liste.close();liste.remove();return true}
+  const uyari=document.querySelector('.bayrak');if(uyari){uyari.remove();return true}
+  const masa=$('masa');if(masa){masa._ilk=false;masa.querySelector('.mCik').click();return true}
+  const sade=$('sade');if(sade){sade.querySelector('.sCik').click();return true}
+  if(sayfa!=='sayac'){git('sayac');return true}
+  return false;
+};
 function ayarlar(){
   const a=ayar(),secili=seciliTema();
 
