@@ -267,7 +267,14 @@ body.odakli #ekran{padding-bottom:24px}
 .tOzet>div:last-child{text-align:right}
 @media (prefers-reduced-motion:reduce){.tut>div{animation:none!important}}
 /* ===== Olay Ufku ===== */
-#ufuk canvas{display:block;width:100%;aspect-ratio:66/54}
+#ekran:has(#ufuk){overflow:visible}
+#ufuk{margin:-6px -20px -4px}
+#ufuk canvas{display:block;width:100%;aspect-ratio:100/86}
+#ekran:has(#ufuk) .secici{background:none;border-color:transparent}
+#ekran:has(#ufuk) .secici button.secili{background:none!important;border-color:transparent!important;box-shadow:none!important;color:#f0d9a8!important}
+#ufuk~.tKumanda .kAna{background:radial-gradient(circle,rgba(255,190,110,.16),transparent 70%);border:1px solid rgba(255,214,160,.75);color:#ffe9c4;box-shadow:0 0 26px rgba(255,160,70,.28),inset 0 0 18px rgba(255,160,70,.18)}
+#ufuk~.tKumanda .kYan{background:none;border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#d8cdb8}
+#ufuk~.tKumanda .kIkinci button{background:none;border-color:transparent;box-shadow:none;color:#a89c86;letter-spacing:.2em;text-transform:uppercase;font-size:11px}
 #ufuk canvas.yok{width:56%;aspect-ratio:1;margin:36px auto;border-radius:50%;background:#000;box-shadow:0 0 0 3px #ffd9a0,0 0 60px 16px #c96a1e}
 .secici.dort{display:grid;grid-template-columns:1fr 1fr}
 /* ===== Görünüm ayrıntıları (Ayarlar'dan tek tek kapatılır) ===== */
@@ -508,7 +515,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.6";
+const SURUM="7.7";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -905,42 +912,72 @@ function tutulmaCiz(g,h){
   $('tKalan').textContent=p>=1?'Işık senin eserin':'Tam tutulmaya '+Math.ceil((T-g)/60)+' dk';
 }
 // ---------- Olay Ufku: gerçek zamanlı kara delik ----------
-const UFUK_GLSL=`precision highp float;uniform vec2 R;uniform float T,P,S,J,Z;
-float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
-float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
-vec3 isi(float d){vec3 c=mix(vec3(1,.96,.88),vec3(1,.56,.16),smoothstep(.34,.62,d));c=mix(c,vec3(.55,.12,.04),smoothstep(.6,1.,d));return mix(c,c.bgr*.6+vec3(.35,.45,.6),J*.45);}
-void main(){
-vec2 uv=(gl_FragCoord.xy-.5*R)/R.x*1.95*(1.+Z*1.6),p=mat2(.978,-.208,.208,.978)*uv;
-float r=length(p),B=.27,g=.55+.65*P,d=r-B;
-vec2 s=p*(1.-.09/max(r*r,.09))*22.;float k=h(floor(s));
-vec3 c=vec3(step(.96,k)*smoothstep(.3,0.,length(fract(s)-.5))*(.5+.5*sin(T*2.+k*90.)));
-if(d>0.){float a=atan(p.y,p.x)+T*.25;
-c+=isi(.34+d*1.9)*exp(-d*8.5)*smoothstep(0.,.025,d)*(.4+.9*n(vec2(cos(a),sin(a))*3.+r*vec2(23,17)))*mix(.35,1.,smoothstep(-.5,.7,p.y/r))*g*1.5;}
-c+=vec3(1,.85,.6)*exp(-abs(r-B*1.045)*110.)*g;c*=step(B,r);
-c+=J*vec3(.45,.65,1)*exp(-abs(p.x)*38./(.35+abs(p.y)))*smoothstep(B,B+.12,abs(p.y))*(.6+.7*n(vec2(p.x*20.,abs(p.y)*9.-T*5.)))*exp(-abs(p.y)*1.1);
-vec2 q=vec2(p.x,p.y/.2);float m=length(q),o=.76+.28*P;
-float bant=smoothstep(.32,.42,m)*smoothstep(o,o-.3,m),on=step(p.y,0.),gor=max(on,step(B,r));
-float a=atan(q.y,q.x)+T*.5/(m+.15);vec2 y=vec2(cos(a),sin(a));
-float doku=n(y*2.5+m*vec2(23,17))*.7+n(y*7.+m*41.)*.5;
-vec3 disk=isi(m)*bant*(.22+doku*1.25)*(1.-.5*clamp(p.x*1.4,-1.,1.))*g*1.5;
-vec2 z=q-.57*vec2(sin(S),-cos(S));disk+=vec3(1,.92,.8)*exp(-dot(z,z)*220.)*1.8;
-c=c*(1.-bant*on*.75)+disk*gor;c=1.-exp(-c*1.25);
-float son=smoothstep(1.,.72,length(gl_FragCoord.xy/R*2.-1.));c*=son;
-gl_FragColor=vec4(c,clamp(max(max(c.r,max(c.g,c.b)),step(r,B)*son),0.,1.));}`;
+// Işık yolları açılışta BİR KEZ hesaplanır (Schwarzschild bükülmesi); her karede yalnızca disk boyanır
+const UFUK_IZ=`layout(location=0)out vec4 A;layout(location=1)out vec4 B;layout(location=2)out vec4 C;uniform vec2 R;
+void main(){vec2 u=(gl_FragCoord.xy*2.-R)/R.x;u=mat2(.975,-.222,.222,.975)*u*.455;
+float D=22.,e=.135;vec3 x=vec3(0,D*sin(e),-D*cos(e)),f=-normalize(x),sag=normalize(cross(vec3(0,1,0),f)),ust=cross(f,sag),v=normalize(f+u.x*sag+u.y*ust);
+vec3 L=cross(x,v);float h2=dot(L,L);A=B=C=vec4(0);int n=0;
+for(int i=0;i<320;i++){float r=length(x);if(r<1.02)break;if(r>30.&&dot(x,v)>0.){C=vec4(normalize(v),1);break;}
+float dt=max(.025,(r-1.)*.065);v+=-1.5*h2*x/pow(r,5.)*dt;vec3 y=x+v*dt;
+if(x.y*y.y<0.&&n<2){vec3 k=mix(x,y,x.y/(x.y-y.y));float q=length(k.xz);
+if(q>2.55&&q<10.){float hz=sqrt(.5/(q-1.)),c=dot(vec3(-k.z,0,k.x)/q,-normalize(v));
+vec4 o=vec4(q,k.x/q,k.z/q,sqrt(1.-hz*hz)/(1.-hz*c)*sqrt(1.-1./q));if(n==0)A=o;else B=o;n++;}}
+x=y;}}`;
+const UFUK_DISK=`uniform sampler2D a,b,c,N;uniform vec2 R;uniform float T,P,J,S;out vec4 o;
+float nz(vec2 u){return textureLod(N,u,0.).r;}
+float iplik(float g,float r){return nz(vec2(g,r*.022))*.5+nz(vec2(g*2.,r*.061))*.3+nz(vec2(g*4.,r*.15))*.2;}
+vec4 disk(vec4 h){if(h.x<1.)return vec4(0);float r=h.x,g=atan(h.z,h.y),w=2.4*pow(r,-1.5),f=fract(T/10.),f2=fract(T/10.+.5);
+float s=mix(iplik((g+w*f*10.)/6.2832,r),iplik((g+w*f2*10.)/6.2832+.37,r+3.7),abs(1.-2.*f));s=smoothstep(.3,.74,s);
+vec3 col=mix(vec3(1,.9,.74),vec3(1,.5,.14),smoothstep(2.8,4.8,r));col=mix(col,vec3(.55,.13,.03),smoothstep(4.8,8.5,r));col=mix(col,col.bgr*.5+vec3(.4,.55,.8),J*.6);
+float kenar=smoothstep(2.55,3.1,r)*smoothstep(10.,5.5,r),da=atan(sin(g-S),cos(g-S));
+float I=kenar*(.1+1.7*s*s)*pow(3.2/r,1.6)*pow(h.w,3.)*(1.5+1.3*P)+exp(-(r-4.2)*(r-4.2)*4.-da*da*30.)*1.6;
+return vec4(col*I,clamp(kenar*(.3+s),0.,.94));}
+void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 A=disk(texelFetch(a,i,0)),B=disk(texelFetch(b,i,0)),C=texelFetch(c,i,0);
+vec3 yild=vec3(0);if(C.w>.5){vec2 q=vec2(atan(C.x,C.z),asin(C.y))*110.;float k=fract(sin(dot(floor(q),vec2(127.1,311.7)))*43758.5453);
+yild=vec3(.85,.9,1)*step(.982,k)*smoothstep(.45,0.,length(fract(q)-.5))*(.5+.5*sin(T*1.7+k*400.))*(k-.982)*38.;}
+vec3 col=A.rgb+(1.-A.a)*(B.rgb+(1.-B.a)*yild);
+vec2 p=(gl_FragCoord.xy*2.-R)/R.x;p=mat2(.975,-.222,.222,.975)*p;float ay=abs(p.y);
+col+=J*vec3(.35,.55,1)*exp(-abs(p.x)*45./(.3+ay))*smoothstep(.2,.45,ay)*exp(-ay*1.6)*(.5+nz(vec2(p.x*.8,ay*.05-T*.03)));
+col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);
+o=vec4(col,clamp(max(max(col.r,max(col.g,col.b)),C.w>.5?max(A.a,B.a):1.),0.,1.));}`;
+const UFUK_PARILTI=`uniform sampler2D a;uniform vec2 R;out vec4 o;
+void main(){vec2 v=gl_FragCoord.xy/R;vec4 s=texture(a,v);vec3 g=vec3(0);
+for(int l=0;l<3;l++){float L=2.5+float(l)*1.6;vec2 d=exp2(L)*.7/R;
+g+=(textureLod(a,v+d,L).rgb+textureLod(a,v-d,L).rgb+textureLod(a,v+d*vec2(1,-1),L).rgb+textureLod(a,v+d*vec2(-1,1),L).rgb)*(.085-float(l)*.012);}
+vec3 col=s.rgb+g*(1.-s.rgb);vec2 e=abs(v*2.-1.);float son=smoothstep(1.,.78,e.x)*smoothstep(1.,.72,e.y);
+o=vec4(col,max(s.a,max(col.r,max(col.g,col.b))))*son;}`;
 let uf=null;
 function ufukSahne(){
   if(uf)return uf;
-  const cv=el('canvas',{width:660,height:540}),gl=cv.getContext('webgl',{antialias:false});
-  uf={cv,gl,v:{g:0,h:0,t:0,run:false},dal:0,dongu:0,son:0,T:0,P:0,J:0};
-  if(!gl){cv.className='yok';return uf}
-  const pr=gl.createProgram();
-  for(const [tur,kod] of [[gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[gl.FRAGMENT_SHADER,UFUK_GLSL]]){const x=gl.createShader(tur);gl.shaderSource(x,kod);gl.compileShader(x);gl.attachShader(pr,x)}
-  gl.linkProgram(pr);
-  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){cv.className='yok';uf.gl=null;return uf}
-  gl.useProgram(pr);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
-  uf.u={};for(const a of 'RTPSJZ')uf.u[a]=gl.getUniformLocation(pr,a);
-  gl.uniform2f(uf.u.R,cv.width,cv.height);
+  const W=Math.round(Math.min(960,innerWidth*Math.min(devicePixelRatio||1,2.5))),H=Math.round(W*.86);
+  const cv=el('canvas',{width:W,height:H}),gl=cv.getContext('webgl2',{antialias:false});
+  uf={cv,gl,v:{g:0,h:0,t:0,run:false},dal:0,dongu:0,son:0,T:7,P:0,J:0};
+  const olmadi=()=>{cv.className='yok';uf.gl=null;return uf};
+  if(!gl||!gl.getExtension('EXT_color_buffer_float'))return olmadi();
+  const prog=fs=>{const p=gl.createProgram();for(const [t,k] of [[gl.VERTEX_SHADER,'layout(location=0)in vec2 q;void main(){gl_Position=vec4(q,0,1);}'],[gl.FRAGMENT_SHADER,fs]]){const x=gl.createShader(t);gl.shaderSource(x,'#version 300 es\nprecision highp float;precision highp sampler2D;'+k);gl.compileShader(x);gl.attachShader(p,x)}gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null};
+  const iz=prog(UFUK_IZ),disk=prog(UFUK_DISK),par=prog(UFUK_PARILTI);
+  if(!iz||!disk||!par)return olmadi();
+  const doku=(w,h,ic,bic,tur,min,mag,veri=null)=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,ic,w,h,0,bic,tur,veri);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,min);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,mag);return t};
+  gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.viewport(0,0,W,H);
+  const fbIz=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,fbIz);
+  const harita=[0,1,2].map(i=>{const t=doku(W,H,gl.RGBA16F,gl.RGBA,gl.HALF_FLOAT,gl.NEAREST,gl.NEAREST);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0+i,gl.TEXTURE_2D,t,0);return t});
+  gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1,gl.COLOR_ATTACHMENT2]);
+  gl.useProgram(iz);gl.uniform2f(gl.getUniformLocation(iz,'R'),W,H);gl.drawArrays(gl.TRIANGLES,0,3);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+  const gurultu=doku(16,256,gl.R8,gl.RED,gl.UNSIGNED_BYTE,gl.LINEAR,gl.LINEAR,Uint8Array.from({length:4096},(_,i)=>(Math.sin(i*91.7)*43758.5%1+1)%1*255));
+  const sahne=doku(W,H,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,gl.LINEAR_MIPMAP_LINEAR,gl.LINEAR),fb=gl.createFramebuffer();
+  for(const t of [sahne])for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
+  gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sahne,0);
+  [...harita,gurultu,sahne].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
+  const u={};gl.useProgram(disk);for(const a of ['a','b','c','N','R','T','P','J','S'])u[a]=gl.getUniformLocation(disk,a);
+  ['a','b','c','N'].forEach((a,i)=>gl.uniform1i(u[a],i));gl.uniform2f(u.R,W,H);
+  gl.useProgram(par);gl.uniform1i(gl.getUniformLocation(par,'a'),4);gl.uniform2f(gl.getUniformLocation(par,'R'),W,H);
+  uf.boya=S=>{
+    gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.useProgram(disk);gl.uniform1f(u.T,uf.T);gl.uniform1f(u.P,uf.P);gl.uniform1f(u.J,uf.J);gl.uniform1f(u.S,S);gl.drawArrays(gl.TRIANGLES,0,3);
+    gl.activeTexture(gl.TEXTURE4);gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(par);gl.drawArrays(gl.TRIANGLES,0,3);
+  };
   cv.addEventListener('webglcontextlost',()=>{uf=null});
   return uf;
 }
@@ -952,9 +989,9 @@ function ufukDongu(z){
   const fark=z-k.son;if(fark<(k.v.run?32:48)||!k.cv.offsetParent)return;k.son=z;
   const v=k.v,g=v.g+(v.run?(performance.now()-v.t)/1000:0),P=Math.min(1,g/(v.h||1500));
   k.T+=Math.min(fark,100)/1000*(v.run?1:.35);k.P+=(P-k.P)*.08;k.J+=((P>=1?1:0)-k.J)*.04;
-  const x=Math.max(0,1-(performance.now()-k.dal)/1800),{gl,u}=k;
-  gl.uniform1f(u.T,k.T);gl.uniform1f(u.P,k.P);gl.uniform1f(u.J,k.J);gl.uniform1f(u.Z,x*x*x);
-  gl.uniform1f(u.S,(g%60)/60*6.2832*(v.h?-1:1));gl.drawArrays(gl.TRIANGLES,0,3);
+  const x=Math.max(0,1-(performance.now()-k.dal)/2200),dalis=x*x*x;
+  k.cv.style.transform=dalis?`scale(${1-.5*dalis})`:'';k.cv.style.opacity=1-dalis;
+  k.boya((g%60)/60*6.2832*(v.h?-1:1));
 }
 function sayacUfuk(){
   const d=durum(),basladi=d.bas||d.birikmis;
