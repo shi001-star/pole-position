@@ -128,6 +128,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 .duzDersler button{padding:10px 16px;border-radius:99px;background:none}
 .duzDersler button.secili{border-color:var(--vurgu);color:var(--vurgu2)}
 .tutamac:focus{outline:none}
+.duzDersler.geriHizli{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px}
 .bos{display:grid;justify-items:center;gap:8px;text-align:center;padding:40px 20px}
 .bos .ikon{width:36px;height:36px;color:var(--vurgu);margin-bottom:6px}
 
@@ -465,7 +466,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.2";
+const SURUM="7.3";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -751,12 +752,39 @@ function hedefUyarisi(){
     el('button',{textContent:'Tamam',onclick:()=>kutu.remove()}));
   document.body.append(kutu);
 }
+function modSecici(d,basladi){
+  return el('div',{className:'secici gizle'},...[['krono','Kronometre'],['pomo','Pomodoro'],['geri','Geri sayım']].map(([m,t])=>dugme(t,()=>{
+    if(basladi){bildir('Önce Bitir veya Sıfırla tuşuna bas.');return}
+    sifirla(durum(),{mod:m,mola:false});
+    if(m==='geri')geriSureSec()},d.mod===m?'secili':'')));
+}
+function geriSureSec(){
+  document.querySelector('.dersSayfa')?.remove();
+  const kutu=el('dialog',{className:'dersSayfa'});
+  const kapat=()=>{kutu.close();kutu.remove()};
+  kutu.onclick=e=>{if(e.target===kutu)kapat()};kutu.oncancel=()=>kutu.remove();
+  const dk=el('input',{type:'number',min:1,max:1440,value:ayar().geri,ariaLabel:'Dakika',className:'dakika'});
+  const hizli=el('div',{className:'duzDersler geriHizli'},...[15,25,30,45,60,90].map(n=>el('button',{type:'button',textContent:n,onclick:()=>{dk.value=n;isaretle()}})));
+  const isaretle=()=>[...hizli.children].forEach(b=>b.className=b.textContent===dk.value?'secili':'');
+  dk.oninput=isaretle;isaretle();
+  const adim=f=>{dk.value=Math.max(1,Math.min(1440,(Number(dk.value)||0)+f));isaretle()};
+  const tamam=()=>{
+    const v=Math.round(Number(dk.value));if(!(v>=1&&v<=1440)){bildir('1 ile 1440 arasında bir dakika yaz.');return}
+    const y=ayar();y.geri=v;koy('ayar',y);kapat();ciz()};
+  kutu.append(el('div',{className:'dersIc'},el('div',{className:'tutamac',tabIndex:0}),baslik('Geri sayım süresi'),
+    el('div',{className:'sayac orta'},el('button',{type:'button',textContent:'−',ariaLabel:'5 dakika azalt',onclick:()=>adim(-5)}),
+      el('div',{},dk,el('div',{className:'etiket',textContent:'dakika'})),
+      el('button',{type:'button',textContent:'+',ariaLabel:'5 dakika artır',onclick:()=>adim(5)})),
+    hizli,el('button',{type:'button',className:'ana genis',textContent:'Tamam',onclick:tamam})));
+  asagiKaydirKapat(kutu);
+  document.body.append(kutu);kutu.showModal();kutu.querySelector('.tutamac').focus();
+}
 // ---------- Gece Yarışı: pist, iz bırakan araç, start ışıkları ----------
 const PIST='M180 270H285C330 270 345 245 330 215S318 175 335 150S350 70 315 50S265 40 245 52S205 62 190 45S140 20 115 35S85 46 65 40S12 55 20 90S48 120 42 150S14 185 18 220S45 270 80 270Z';
 function sayacYaris(){
   const d=durum(),basladi=d.bas||d.birikmis,yeni=d.bas&&Date.now()-d.bas<1200;
   if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
-  const modlar=el('div',{className:'secici gizle'},...[['krono','Kronometre'],['pomo','Pomodoro'],['geri','Geri sayım']].map(([m,t])=>dugme(t,()=>{if(basladi){bildir('Önce Bitir veya Sıfırla tuşuna bas.');return}sifirla(durum(),{mod:m,mola:false})},d.mod===m?'secili':'')));
+  const modlar=modSecici(d,basladi);
   const isik=el('div',{className:'isik'+(yeni?' yak':'')},...[0,1,2,3,4].map(i=>{const e=el('i');e.style.setProperty('--g',i*.16+'s');e.style.setProperty('--s',(1.1-i*.16)+'s');return e}));
   const yol=(renk,w,ek='')=>`<path d='${PIST}' fill='none' stroke='${renk}' stroke-width='${w}' ${ek}/>`;
   let dama='';for(let i=0;i<8;i++)dama+=`<rect x='${176+(i%2)*4}' y='${262+Math.floor(i/2)*4}' width='4' height='4' fill='#fff'/><rect x='${180-(i%2)*4}' y='${262+Math.floor(i/2)*4}' width='4' height='4' fill='#000'/>`;
@@ -778,21 +806,21 @@ function sayacYaris(){
 }
 // Araç, iz ve süre: her karede yalnızca birkaç özellik değişir
 function yarisCiz(g,h){
-  const yay=$('yay');let o=h?Math.min(1,g/h):(g%60)/60;
+  const yay=$('yay'),ters=durum().mod==='geri';let o=h?Math.min(1,g/h):(g%60)/60;if(ters)o=1-o;
   if(acilisT0){const u=(performance.now()-acilisT0)/1800;if(u>=1)acilisT0=0;else o=(1+o)*(1-Math.pow(1-u,3))}
-  const k=o%1,n=yay.getPointAtLength(k*yay.getTotalLength());
+  const k=ters&&o>=1?.9999:o%1,n=yay.getPointAtLength(k*yay.getTotalLength());
   $('arac').setAttribute('transform',`translate(${n.x} ${n.y})`);
-  document.querySelectorAll('#pist .iz').forEach(e=>e.style.strokeDashoffset=e.dataset.u-k*100);
+  document.querySelectorAll('#pist .iz').forEach(e=>e.style.strokeDashoffset=(ters?0:e.dataset.u)-k*100);
   yay.style.strokeDashoffset=100-k*100;
   const [a,sl]=sureParca(g,h);$('sure').textContent=a;$('salise').textContent=sl?'.'+sl:'';
-  document.querySelectorAll('.sektor i').forEach((e,i)=>e.classList.toggle('on',g>0&&o>=(i+1)/3-.001));
+  document.querySelectorAll('.sektor i').forEach((e,i)=>e.classList.toggle('on',g>0&&(ters?1-o:o)>=(i+1)/3-.001));
 }
 // ---------- Kadran: kronograf kadranı ----------
 // Çizgiler ilerlemeyi, ibre saniyeyi gösterir. Alt göstergeler: bugün, pozisyon, tur.
 function sayacKadran(){
   const d=durum(),basladi=d.bas||d.birikmis;
   if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
-  const modlar=el('div',{className:'secici gizle'},...[['krono','Kronometre'],['pomo','Pomodoro'],['geri','Geri sayım']].map(([m,t])=>dugme(t,()=>{if(basladi){bildir('Önce Bitir veya Sıfırla tuşuna bas.');return}sifirla(durum(),{mod:m,mola:false})},d.mod===m?'secili':'')));
+  const modlar=modSecici(d,basladi);
   const cipler=el('div',{className:'cipler gizle'},...dersler().map(x=>dugme(x,()=>{if(basladi){bildir('Ders değiştirmek için önce Bitir tuşuna bas.');return}d.ders=x;koy('durum',d);ciz()},d.ders===x?'secili':'')));
 
   // Kadran: 60 çizgi, saat rakamları, ilerleme çizgisi, iz ve ibre
@@ -853,7 +881,8 @@ let kdIz=null;
 // Her karede çağrılır: ibre, iz ve süre yazısı
 function kadranIbre(g,h){
   const ib=$('kIbreS');if(!ib)return;
-  let kon=g%60;
+  const ters=durum().mod==='geri';
+  let kon=ters?Math.max(0,h-g)%60:g%60;
   if(acilisT0){const u=(performance.now()-acilisT0)/2000;if(u>=1)acilisT0=0;else kon=(60+kon)*(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)}
   ib.style.transform='rotate('+(kon*6).toFixed(2)+'deg)';
   const [a,s]=sureParca(g,h),se=$('sure'),sa=$('salise'),sx=s?'.'+s:'';
@@ -861,7 +890,7 @@ function kadranIbre(g,h){
   if(sa.textContent!==sx)sa.textContent=sx;
   if(!kdIz||!kdIz[0]?.isConnected)kdIz=document.querySelectorAll('#kIzler .kL');
   const km=kon%60,iz=g>0||acilisT0;
-  kdIz.forEach((e,i)=>{let u=km-i;if(u<0)u+=60;const o=iz&&u<=14?1-u/14:0,v=o>.02?o.toFixed(1):'0';if(e._o!==v){e._o=v;e.setAttribute('opacity',v)}});
+  kdIz.forEach((e,i)=>{let u=ters?i-km:km-i;if(u<0)u+=60;const o=iz&&u<=14?1-u/14:0,v=o>.02?o.toFixed(1):'0';if(e._o!==v){e._o=v;e.setAttribute('opacity',v)}});
 }
 // Saniyede birkaç kez: alt göstergeler ve durum
 function kadranTazele(d,g,h,bugun,hedef){
@@ -949,7 +978,7 @@ function tazele(){
   $("ust").textContent=d.ders;
   $("altyazi").textContent=d.mod==="pomo"?(d.mola?"mola":`${d.pomo+1}. pomodoro`):d.bas?"çalışıyor":g?"duraklatıldı":"hazır";
   document.title=d.bas?$("sure").textContent:"Pole Position";
-  const oran=h?Math.min(1,g/h):(g%60)/60;
+  let oran=h?Math.min(1,g/h):(g%60)/60;if(d.mod==="geri")oran=1-oran;
   $("yay").style.stroke=d.mola?"var(--yesil)":"var(--vurgu)";
   $("yay").style.strokeDashoffset=100-oran*100;
   $("yay").style.opacity=oran?1:0;
@@ -1121,7 +1150,7 @@ function ayarlar(){
       el("i",{style:`background:linear-gradient(135deg,${ust} 0 46%,${v} 54%,${v2})`}),ad)));
 
   const sureler=[["hedef","Günlük hedef"],["calisma","Pomodoro çalışma"],["mola","Kısa mola"],
-    ["uzun","Uzun mola","4 pomodoroda bir"],["geri","Geri sayım"]].map(([k,t,alt])=>{
+    ["uzun","Uzun mola","4 pomodoroda bir"]].map(([k,t,alt])=>{
       const g=el("input",{type:"number",min:1,value:a[k],ariaLabel:t,className:"sayi"});
       g.onchange=()=>{const v=Math.round(Number(g.value));if(v>=1&&v<=1440){const y=ayar();y[k]=v;koy("ayar",y)}else g.value=ayar()[k]};
       return satir(t,g,alt)});
