@@ -275,6 +275,7 @@ body.odakli #ekran{padding-bottom:24px}
 #ufuk~.tKumanda .kAna{background:radial-gradient(circle,rgba(255,190,110,.16),transparent 70%);border:1px solid rgba(255,214,160,.75);color:#ffe9c4;box-shadow:0 0 26px rgba(255,160,70,.28),inset 0 0 18px rgba(255,160,70,.18)}
 #ufuk~.tKumanda .kYan{background:none;border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#d8cdb8}
 #ufuk~.tKumanda .kIkinci button{background:none;border-color:transparent;box-shadow:none;color:#a89c86;letter-spacing:.2em;text-transform:uppercase;font-size:11px}
+html[data-tema="Olay Ufku"] body{background:radial-gradient(120% 60% at 50% 42%,#0d0a14,#040406 70%) fixed}
 body:has(#ufuk){--vurgu:#d9b36c;--vurgu2:#f0d9a8;--arka:#040406;background:radial-gradient(120% 60% at 50% 42%,#0d0a14,#040406 70%) fixed}
 #ekran:has(#ufuk) .marka{transition:opacity 1.2s}
 body.odakli:has(#ufuk) .marka{opacity:.22}
@@ -525,7 +526,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.8";
+const SURUM="7.9";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -642,11 +643,13 @@ const TEMALAR=[
   ["Gece mavisi","#3d7bff","#8fb3ff","#ffffff","#0f1628","#08080a","#08080a"],
   ["Bakır","#c97b4a","#efb08a","#1a0d05","#2a160c","#0a0706","#0a0706"],
   ["Ametist","#8c6bf2","#c4b2ff","#ffffff","#1b1238","#07060d","#07060d"],
-  ["Titanyum","#5cc4e6","#b4ecfa","#04161c","#0c2029","#05090c","#05090c"]];
+  ["Titanyum","#5cc4e6","#b4ecfa","#04161c","#0c2029","#05090c","#05090c"],
+  ["Olay Ufku","#d9b36c","#f0d9a8","#17130a","#14101f","#040406","#040406"]];
 const seciliTema=()=>(TEMALAR.find(x=>x[0]===al("tema","Ferrari"))??TEMALAR[0])[0];
 function temaUygula(){
   document.documentElement.lang="tr"; // büyük harfte i → İ olsun
   const t=TEMALAR.find(x=>x[0]===seciliTema());
+  document.documentElement.dataset.tema=t[0];
   ["--vurgu","--vurgu2","--uzeri","--ust","--arka","--orta"].forEach((ad,i)=>document.documentElement.style.setProperty(ad,t[i+1]));
 }
 const acikBolum=new Set();
