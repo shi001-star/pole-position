@@ -466,7 +466,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.3";
+const SURUM="7.4";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -806,7 +806,7 @@ function sayacYaris(){
 }
 // Araç, iz ve süre: her karede yalnızca birkaç özellik değişir
 function yarisCiz(g,h){
-  const yay=$('yay'),ters=durum().mod==='geri';let o=h?Math.min(1,g/h):(g%60)/60;if(ters)o=1-o;
+  const yay=$('yay'),ters=h>0;let o=h?Math.min(1,g/h):(g%60)/60;if(ters)o=1-o;
   if(acilisT0){const u=(performance.now()-acilisT0)/1800;if(u>=1)acilisT0=0;else o=(1+o)*(1-Math.pow(1-u,3))}
   const k=ters&&o>=1?.9999:o%1,n=yay.getPointAtLength(k*yay.getTotalLength());
   $('arac').setAttribute('transform',`translate(${n.x} ${n.y})`);
@@ -881,7 +881,7 @@ let kdIz=null;
 // Her karede çağrılır: ibre, iz ve süre yazısı
 function kadranIbre(g,h){
   const ib=$('kIbreS');if(!ib)return;
-  const ters=durum().mod==='geri';
+  const ters=h>0; // geri sayım ve pomodoro
   let kon=ters?Math.max(0,h-g)%60:g%60;
   if(acilisT0){const u=(performance.now()-acilisT0)/2000;if(u>=1)acilisT0=0;else kon=(60+kon)*(u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2)}
   ib.style.transform='rotate('+(kon*6).toFixed(2)+'deg)';
@@ -978,7 +978,7 @@ function tazele(){
   $("ust").textContent=d.ders;
   $("altyazi").textContent=d.mod==="pomo"?(d.mola?"mola":`${d.pomo+1}. pomodoro`):d.bas?"çalışıyor":g?"duraklatıldı":"hazır";
   document.title=d.bas?$("sure").textContent:"Pole Position";
-  let oran=h?Math.min(1,g/h):(g%60)/60;if(d.mod==="geri")oran=1-oran;
+  let oran=h?Math.min(1,g/h):(g%60)/60;if(h)oran=1-oran;
   $("yay").style.stroke=d.mola?"var(--yesil)":"var(--vurgu)";
   $("yay").style.strokeDashoffset=100-oran*100;
   $("yay").style.opacity=oran?1:0;
