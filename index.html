@@ -275,6 +275,16 @@ body.odakli #ekran{padding-bottom:24px}
 #ufuk~.tKumanda .kAna{background:radial-gradient(circle,rgba(255,190,110,.16),transparent 70%);border:1px solid rgba(255,214,160,.75);color:#ffe9c4;box-shadow:0 0 26px rgba(255,160,70,.28),inset 0 0 18px rgba(255,160,70,.18)}
 #ufuk~.tKumanda .kYan{background:none;border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#d8cdb8}
 #ufuk~.tKumanda .kIkinci button{background:none;border-color:transparent;box-shadow:none;color:#a89c86;letter-spacing:.2em;text-transform:uppercase;font-size:11px}
+body:has(#ufuk){--vurgu:#d9b36c;--vurgu2:#f0d9a8;--arka:#040406;background:radial-gradient(120% 60% at 50% 42%,#0d0a14,#040406 70%) fixed}
+#ekran:has(#ufuk) .marka{transition:opacity 1.2s}
+body.odakli:has(#ufuk) .marka{opacity:.22}
+.uCizgi{width:min(210px,56vw);height:1px;margin:14px auto 12px;background:rgba(232,200,138,.16)}
+.uCizgi i{display:block;position:relative;height:1px;width:0;background:linear-gradient(90deg,transparent,#e8c88a)}
+.uCizgi i::after{content:"";position:absolute;right:-3px;top:-2px;width:5px;height:5px;border-radius:50%;background:#fff3d6;box-shadow:0 0 10px 3px rgba(255,196,110,.8)}
+.sade:has(canvas){--vurgu:#d9b36c;background:#030305}
+.sade canvas{width:auto;height:min(86vw,48vh);max-width:100%;aspect-ratio:100/86}
+.sade:has(canvas) .sSure{font-size:min(19vw,11vh);color:#f6ead2}
+.sade:has(canvas) .sCizgi{margin:14px auto 10px}
 #ufuk canvas.yok{width:56%;aspect-ratio:1;margin:36px auto;border-radius:50%;background:#000;box-shadow:0 0 0 3px #ffd9a0,0 0 60px 16px #c96a1e}
 .secici.dort{display:grid;grid-template-columns:1fr 1fr}
 /* ===== Görünüm ayrıntıları (Ayarlar'dan tek tek kapatılır) ===== */
@@ -515,7 +525,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.7";
+const SURUM="7.8";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -923,7 +933,7 @@ if(x.y*y.y<0.&&n<2){vec3 k=mix(x,y,x.y/(x.y-y.y));float q=length(k.xz);
 if(q>2.55&&q<10.){float hz=sqrt(.5/(q-1.)),c=dot(vec3(-k.z,0,k.x)/q,-normalize(v));
 vec4 o=vec4(q,k.x/q,k.z/q,sqrt(1.-hz*hz)/(1.-hz*c)*sqrt(1.-1./q));if(n==0)A=o;else B=o;n++;}}
 x=y;}}`;
-const UFUK_DISK=`uniform sampler2D a,b,c,N;uniform vec2 R;uniform float T,P,J,S;out vec4 o;
+const UFUK_DISK=`uniform sampler2D a,b,c,N;uniform vec2 R;uniform float T,P,J,S,F;out vec4 o;
 float nz(vec2 u){return textureLod(N,u,0.).r;}
 float iplik(float g,float r){return nz(vec2(g,r*.022))*.5+nz(vec2(g*2.,r*.061))*.3+nz(vec2(g*4.,r*.15))*.2;}
 vec4 disk(vec4 h){if(h.x<1.)return vec4(0);float r=h.x,g=atan(h.z,h.y),w=2.4*pow(r,-1.5),f=fract(T/10.),f2=fract(T/10.+.5);
@@ -933,11 +943,13 @@ float kenar=smoothstep(2.55,3.1,r)*smoothstep(10.,5.5,r),da=atan(sin(g-S),cos(g-
 float I=kenar*(.1+1.7*s*s)*pow(3.2/r,1.6)*pow(h.w,3.)*(1.5+1.3*P)+exp(-(r-4.2)*(r-4.2)*4.-da*da*30.)*1.6;
 return vec4(col*I,clamp(kenar*(.3+s),0.,.94));}
 void main(){ivec2 i=ivec2(gl_FragCoord.xy);vec4 A=disk(texelFetch(a,i,0)),B=disk(texelFetch(b,i,0)),C=texelFetch(c,i,0);
-vec3 yild=vec3(0);if(C.w>.5){vec2 q=vec2(atan(C.x,C.z),asin(C.y))*110.;float k=fract(sin(dot(floor(q),vec2(127.1,311.7)))*43758.5453);
-yild=vec3(.85,.9,1)*step(.982,k)*smoothstep(.45,0.,length(fract(q)-.5))*(.5+.5*sin(T*1.7+k*400.))*(k-.982)*38.;}
+vec3 yild=vec3(0);if(C.w>.5){vec3 q=C.xyz*150.;float k=fract(sin(dot(floor(q),vec3(127.1,311.7,74.7)))*43758.5453),t=sin(T*1.3+k*500.);
+yild=mix(vec3(1,.85,.65),vec3(.7,.82,1),fract(k*91.))*step(.965,k)*smoothstep(.5,0.,length(fract(q)-.5))*(.35+.65*t*t)*(k-.965)*40.;
+float n=nz(C.xy*vec2(.9,.06)+.3)*.6+nz(C.yx*vec2(2.1,.15))*.4;yild+=vec3(.045,.03,.08)*smoothstep(.42,.9,n)*smoothstep(.92,.3,length(gl_FragCoord.xy/R*2.-1.));}
 vec3 col=A.rgb+(1.-A.a)*(B.rgb+(1.-B.a)*yild);
 vec2 p=(gl_FragCoord.xy*2.-R)/R.x;p=mat2(.975,-.222,.222,.975)*p;float ay=abs(p.y);
 col+=J*vec3(.35,.55,1)*exp(-abs(p.x)*45./(.3+ay))*smoothstep(.2,.45,ay)*exp(-ay*1.6)*(.5+nz(vec2(p.x*.8,ay*.05-T*.03)));
+float hal=(length(p)-(1.-F)*1.15)*13.;col+=mix(vec3(1,.8,.5),vec3(.6,.75,1),J)*F*exp(-hal*hal)*(.25+col*2.);
 col=col*(2.51*col+.03)/(col*(2.43*col+.59)+.14);
 o=vec4(col,clamp(max(max(col.r,max(col.g,col.b)),C.w>.5?max(A.a,B.a):1.),0.,1.));}`;
 const UFUK_PARILTI=`uniform sampler2D a;uniform vec2 R;out vec4 o;
@@ -951,7 +963,7 @@ function ufukSahne(){
   if(uf)return uf;
   const W=Math.round(Math.min(960,innerWidth*Math.min(devicePixelRatio||1,2.5))),H=Math.round(W*.86);
   const cv=el('canvas',{width:W,height:H}),gl=cv.getContext('webgl2',{antialias:false});
-  uf={cv,gl,v:{g:0,h:0,t:0,run:false},dal:0,dongu:0,son:0,T:7,P:0,J:0};
+  uf={cv,gl,v:{g:0,h:0,t:0,run:false},dal:0,flas:-9999,dongu:0,son:0,T:7,P:0,J:0};
   const olmadi=()=>{cv.className='yok';uf.gl=null;return uf};
   if(!gl||!gl.getExtension('EXT_color_buffer_float'))return olmadi();
   const prog=fs=>{const p=gl.createProgram();for(const [t,k] of [[gl.VERTEX_SHADER,'layout(location=0)in vec2 q;void main(){gl_Position=vec4(q,0,1);}'],[gl.FRAGMENT_SHADER,fs]]){const x=gl.createShader(t);gl.shaderSource(x,'#version 300 es\nprecision highp float;precision highp sampler2D;'+k);gl.compileShader(x);gl.attachShader(p,x)}gl.linkProgram(p);return gl.getProgramParameter(p,gl.LINK_STATUS)?p:null};
@@ -970,14 +982,15 @@ function ufukSahne(){
   for(const t of [sahne])for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,gl.CLAMP_TO_EDGE);
   gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,sahne,0);
   [...harita,gurultu,sahne].forEach((t,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t)});
-  const u={};gl.useProgram(disk);for(const a of ['a','b','c','N','R','T','P','J','S'])u[a]=gl.getUniformLocation(disk,a);
+  const u={};gl.useProgram(disk);for(const a of ['a','b','c','N','R','T','P','J','S','F'])u[a]=gl.getUniformLocation(disk,a);
   ['a','b','c','N'].forEach((a,i)=>gl.uniform1i(u[a],i));gl.uniform2f(u.R,W,H);
   gl.useProgram(par);gl.uniform1i(gl.getUniformLocation(par,'a'),4);gl.uniform2f(gl.getUniformLocation(par,'R'),W,H);
-  uf.boya=S=>{
+  uf.boya=(S,F)=>{gl.useProgram(disk);gl.uniform1f(u.F,F);
     gl.bindFramebuffer(gl.FRAMEBUFFER,fb);gl.useProgram(disk);gl.uniform1f(u.T,uf.T);gl.uniform1f(u.P,uf.P);gl.uniform1f(u.J,uf.J);gl.uniform1f(u.S,S);gl.drawArrays(gl.TRIANGLES,0,3);
     gl.activeTexture(gl.TEXTURE4);gl.generateMipmap(gl.TEXTURE_2D);
     gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.useProgram(par);gl.drawArrays(gl.TRIANGLES,0,3);
   };
+  cv.onclick=()=>{uf.flas=performance.now()};
   cv.addEventListener('webglcontextlost',()=>{uf=null});
   return uf;
 }
@@ -991,7 +1004,8 @@ function ufukDongu(z){
   k.T+=Math.min(fark,100)/1000*(v.run?1:.35);k.P+=(P-k.P)*.08;k.J+=((P>=1?1:0)-k.J)*.04;
   const x=Math.max(0,1-(performance.now()-k.dal)/2200),dalis=x*x*x;
   k.cv.style.transform=dalis?`scale(${1-.5*dalis})`:'';k.cv.style.opacity=1-dalis;
-  k.boya((g%60)/60*6.2832*(v.h?-1:1));
+  if(P>=1&&!k.tamam&&k.tamam!==undefined)k.flas=performance.now();k.tamam=P>=1;
+  k.boya((g%60)/60*6.2832*(v.h?-1:1),Math.max(0,1-(performance.now()-k.flas)/1600));
 }
 function sayacUfuk(){
   const d=durum(),basladi=d.bas||d.birikmis;
@@ -999,17 +1013,17 @@ function sayacUfuk(){
   const modlar=modSecici(d,basladi),[kont,ikinci]=yKumanda(d,basladi),k=ufukSahne();
   if(acilisT0){k.dal=performance.now();acilisT0=0}
   const hucre=(e,id)=>el('div',{},el('span',{textContent:e}),el('b',{id,textContent:'–'}));
-  ekle(...[modlar,el('div',{className:'cipler gizle'}),el('div',{id:'ufuk'},k.cv),
-    el('div',{className:'tSaat'},el('div',{},el('span',{id:'sure'}),el('small',{id:'salise'})),el('div',{id:'tEvre'}),el('div',{id:'tKalan'}),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
+  ekle(...[modlar,el('div',{className:'cipler gizle'}),el('div',{id:'ufuk'},$('sade')?'':k.cv),
+    el('div',{className:'tSaat'},el('div',{},el('span',{id:'sure'}),el('small',{id:'salise'})),el('div',{className:'uCizgi'},el('i',{id:'uIz'})),el('div',{id:'tEvre'}),el('div',{id:'tKalan'}),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
     el('div',{className:'tKumanda'},kont,ikinci),turKarti(d),
     el('div',{className:'gizle tOzet'},hucre('Bugün','bugunK'),hucre('Hedefe kalan','kalanK')),sinavKarti()].filter(Boolean));
   if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
 }
 function ufukYazi(g,h){
   const k=uf,d=durum(),run=!!d.bas,T=h||1500,p=g/T;if(!k)return;
-  if(run&&!k.v.run&&k.v.t)k.dal=performance.now();
+  if(run&&!k.v.run&&k.v.t)k.flas=performance.now();
   k.v={g,h,run,t:performance.now()};
-  const [a,sl]=sureParca(g,h);$('sure').textContent=a;$('salise').textContent=sl?'.'+sl:'';
+  const [a,sl]=sureParca(g,h);$('sure').textContent=a;$('salise').textContent=sl?'.'+sl:'';$('uIz').style.width=Math.min(100,p*100)+'%';
   $('tEvre').textContent=d.mola?'Mola':p>=1?'✦ Kuasar ✦':!g?'Sessizlik':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku';
   $('tKalan').textContent=p>=1?'Işığın evrenin öbür ucundan görünüyor':'Kuasara '+Math.ceil((T-g)/60)+' dk';
 }
@@ -1142,6 +1156,7 @@ function sadeMod(){
       el('button',{className:'sTus',id:'sTus',onclick:()=>{baslatDurdur();sadeTazele()}}),
       el('button',{className:'sCik',textContent:'Çıkış',onclick:()=>{kutu.remove();ciz()}})));
   document.body.append(kutu);
+  if(ayar().tasarim==='ufuk'&&uf&&uf.gl){uf.cv.style.transform='';kutu.insertBefore(uf.cv,kutu.children[1]);uf.dal=performance.now();if(!uf.dongu)uf.dongu=requestAnimationFrame(ufukDongu)}
   sadeTazele();uyandir();
 }
 function sadeTazele(){
