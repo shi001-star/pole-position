@@ -386,6 +386,15 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 var(--vurgu),0 10p
 .turSatir.hizli1{border-left-color:#b56bff;background:linear-gradient(90deg,rgba(181,107,255,.18),transparent 70%)}
 .turSatir.hizli1 i{background:#b56bff;color:#fff}
 .turSatir.hizli1>span{font-size:10px;font-weight:800;letter-spacing:.14em;color:#c995ff}
+/* Sade tur listesi; yarış görünümü yalnızca Gece Yarışı'nda */
+#ekran:not(:has(.pist)) .turKart{border:0;border-block:1px solid var(--cizgi);border-radius:0;background:none;box-shadow:none}
+#ekran:not(:has(.pist)) .turBas{padding:14px 4px;font-weight:500;border-bottom:1px solid var(--cizgi)}
+#ekran:not(:has(.pist)) .turSatir{padding:13px 4px;border-left:0;background:none}
+#ekran:not(:has(.pist)) .turSatir i{background:none;font-style:normal;font-weight:300;color:var(--soluk)}
+#ekran:not(:has(.pist)) .turSatir b{font-style:normal;font-weight:200;font-size:25px;letter-spacing:.02em}
+#ekran:not(:has(.pist)) .turSatir.hizli1 i{background:none;color:var(--vurgu2)}
+#ekran:not(:has(.pist)) .turSatir.hizli1 b{color:var(--vurgu2)}
+#ekran:not(:has(.pist)) .turSatir.hizli1>span{color:var(--vurgu2);font-weight:600}
 .dersKapsa{display:flex;justify-content:center;margin:12px 0 2px;border-bottom:1px solid var(--cizgi)}
 .dersKart{width:auto;max-width:100%;display:grid;justify-items:center;gap:4px;margin:0;padding:13px 16px;border:0;border-radius:0;background:none}
 .dersKart:active{transform:none;opacity:.7}
@@ -526,7 +535,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="7.9";
+const SURUM="8.0";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
