@@ -598,7 +598,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.15";
+const SURUM="10.16";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -687,8 +687,8 @@ function gunSonuKontrol(){
   sifirla(d,{mola:false});
   if(!mola&&sn>=1)bildir("Gün bitti: "+ders+" oturumu otomatik bitirildi ("+kisa(Math.round(sn))+")");
   return true}
-// Unutulan kronometre: 3 saat kesintisiz çalışınca sorulur. Cevap gelmeden süreye dokunulmaz, gün sonu işlemi de bekler.
-const UNUT_MS=3*36e5;
+// Unutulan kronometre: 5 saat kesintisiz çalışınca sorulur (durdurunca sayım sıfırlanır). Cevap gelmeden süreye dokunulmaz, gün sonu işlemi de bekler.
+const UNUT_MS=5*36e5;
 const unutuldu=d=>d.mod==="krono"&&!!d.bas&&Date.now()-(d.onay||d.bas)>=UNUT_MS;
 function unutSor(){
   if($('unut'))return;
@@ -699,10 +699,10 @@ function unutSor(){
     if(unutuldu(d)){d.birikmis+=Math.max(0,(d.onay||d.bas)+UNUT_MS-d.bas);d.bas=0;koy('durum',d);uyanik(false);ciz()}
     kapat()};
   document.body.append(el('div',{id:'unut',className:'bayrak uyari',role:'alertdialog',style:'z-index:50'},
-    el('small',{textContent:'3 saati geçti'}),
+    el('small',{textContent:'5 saati geçti'}),
     el('span',{textContent:'Hâlâ çalışıyor musun?'}),
     el('button',{textContent:'Evet, devam et',onclick:devam}),
-    el('button',{textContent:'Hayır, 3 saatte durdur',onclick:durdur})));
+    el('button',{textContent:'Hayır, 5 saatte durdur',onclick:durdur})));
 }
 function kontrol(){
   if(unutuldu(durum())){unutSor();return}
