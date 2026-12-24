@@ -284,7 +284,7 @@ body:has(#ufuk){isolation:isolate}
 #ufuk~.tKumanda .kAna{background:radial-gradient(circle,rgba(255,190,110,.16),transparent 70%);border:1px solid rgba(255,214,160,.75);color:#ffe9c4;box-shadow:0 0 26px rgba(255,160,70,.28),inset 0 0 18px rgba(255,160,70,.18)}
 #ufuk~.tKumanda .kYan{background:none;border:1px solid rgba(255,255,255,.14);box-shadow:none;color:#d8cdb8}
 #ufuk~.tKumanda .kIkinci button{background:none;border-color:transparent;box-shadow:none;color:#a89c86;letter-spacing:.2em;text-transform:uppercase;font-size:11px}
-html[data-tema="Olay Ufku"] body{background:radial-gradient(120% 60% at 50% 42%,#0d0a14,#040406 70%) fixed}
+html[data-tema="Altın"] body{background:radial-gradient(120% 60% at 50% 42%,#0d0a14,#040406 70%) fixed}
 body:has(#ufuk){--vurgu:#d9b36c;--vurgu2:#f0d9a8;--arka:#040406;background:radial-gradient(120% 60% at 50% 42%,#0d0a14,#040406 70%) fixed}
 #ekran:has(#ufuk) .marka{transition:opacity 1.2s}
 body.odakli:has(#ufuk) .marka{opacity:.22}
@@ -543,7 +543,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="9.3";
+const SURUM="9.4";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -653,16 +653,16 @@ function git(s){haftaGeri=0;gecmisGun="";sayfa=s;document.body.classList.remove(
 // ad, vurgu, açık ton, düğme yazısı, zemin ışığı, zemin
 const TEMALAR=[
   ["Ferrari","#d91e18","#ef3b30","#ffffff","#1f0f10","#08080a","#08080a"],
-  ["Altın","#d8b56a","#f3dca0","#17130a","#1a1712","#08080a","#08080a"],
+  ["Altın","#d9b36c","#f0d9a8","#17130a","#14101f","#040406","#040406"],
   ["Gümüş","#b9c0cc","#eef1f6","#12151b","#17181c","#08080a","#08080a"],
   ["Papaya","#ff8000","#ffa74d","#1d0e00","#1f150c","#08080a","#08080a"],
   ["Yarış yeşili","#00a878","#57ddb3","#00150f","#0d1a16","#08080a","#08080a"],
   ["Gece mavisi","#3d7bff","#8fb3ff","#ffffff","#0f1628","#08080a","#08080a"],
   ["Bakır","#c97b4a","#efb08a","#1a0d05","#2a160c","#0a0706","#0a0706"],
   ["Ametist","#8c6bf2","#c4b2ff","#ffffff","#1b1238","#07060d","#07060d"],
-  ["Titanyum","#5cc4e6","#b4ecfa","#04161c","#0c2029","#05090c","#05090c"],
-  ["Olay Ufku","#d9b36c","#f0d9a8","#17130a","#14101f","#040406","#040406"]];
-const seciliTema=()=>(TEMALAR.find(x=>x[0]===al("tema","Ferrari"))??TEMALAR[0])[0];
+  ["Titanyum","#5cc4e6","#b4ecfa","#04161c","#0c2029","#05090c","#05090c"]];
+// "Olay Ufku" renk temasının adı artık "Altın": eski seçim kendiliğinden ona döner
+const seciliTema=()=>{const ad=al("tema","Ferrari");return (TEMALAR.find(x=>x[0]===(ad==="Olay Ufku"?"Altın":ad))??TEMALAR[0])[0]};
 function temaUygula(){
   document.documentElement.lang="tr"; // büyük harfte i → İ olsun
   const t=TEMALAR.find(x=>x[0]===seciliTema());
