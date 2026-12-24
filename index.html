@@ -576,7 +576,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.4";
+const SURUM="10.5";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1647,7 +1647,7 @@ function ayarlar(){
     if(!ad.value.trim()||!tarih.value){bildir("Sınav adını ve tarihini gir.");return}
     s.push({ad:ad.value.trim(),tarih:tarih.value,saat:saati.value});koy("sinav",s);ciz()}});
 
-  const dosya=el("input",{type:"file",accept:".json,application/json"});
+  const dosya=el("input",{type:"file",accept:window.PolePos?"":".json,application/json"});
   dosya.onchange=async()=>{try{const v=JSON.parse(await dosya.files[0].text()),k=Object.keys(v).filter(x=>x.startsWith("dk_"));
       if(!k.length)throw 0;const veri=k.map(x=>[x.slice(3),JSON.parse(v[x])]);
       if(!await sor("Mevcut veriler yedekle değiştirilsin mi?"))return;
