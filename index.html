@@ -598,7 +598,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.13";
+const SURUM="10.14";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -811,7 +811,7 @@ function sinavKarti(){
 // Günlük hedef ilk kez dolunca damalı bayrak (günde bir kez)
 function bayrakBak(){
   if(al('bayrak','')===gun())return;
-  const d=durum(),bugun=toplam(kayitlar().filter(k=>gun(k.zaman)===gun()))+(d.mola?0:gecen(d));
+  const d=durum(),bugun=gunSure(gun())+(d.mola?0:gecen(d));
   if(bugun<ayar().hedef*60)return;
   koy('bayrak',gun());navigator.vibrate?.([200,100,200,100,400]);
   const kutu=el('div',{className:'bayrak',role:'status',onclick:()=>kutu.remove()},
@@ -835,7 +835,15 @@ function turKarti(d){
           el('span',{textContent:!kiyas?'':hizli?'En hızlı':fark(sn-eniyi)}),el('div',{},cubuk),el('small',{textContent:bicim(d.turlar[i])}))}).reverse()));
 }
 // Ders seçimi: sade tek satır, dokununca alttan açılan liste
-const bugunSure=x=>toplam(kayitlar().filter(k=>k.ders===x&&gun(k.zaman)===gun()));
+// Günlük toplamlar yalnızca kayıtlar değişince yeniden hesaplanır (saniyede birkaç kez sorulur)
+let ozetHam,ozet=new Map();
+function gunOzeti(){
+  if(ozetHam!==bellek.kayit){ozetHam=bellek.kayit;ozet=new Map();
+    for(const k of kayitlar()){const g=gun(k.zaman);let o=ozet.get(g);if(!o)ozet.set(g,o={t:0,d:new Map()});
+      o.t+=k.sure;o.d.set(k.ders,(o.d.get(k.ders)||0)+k.sure)}}
+  return ozet}
+const gunSure=g=>gunOzeti().get(g)?.t||0;
+const bugunSure=x=>gunOzeti().get(gun())?.d.get(x)||0;
 function dersSecici(secili,sec,kilitli){
   const sn=bugunSure(secili);
   return el('div',{className:'dersKapsa gizle'},el('button',{className:'dersKart'+(kilitli?' kilitli':''),type:'button',ariaLabel:'Ders seç: '+secili,onclick:()=>{
@@ -883,10 +891,10 @@ function hedefUyarisi(){
   const dunT=new Date();dunT.setDate(dunT.getDate()-1);
   const bugun=gun(),dun=gun(dunT),gorulen=al('uyari',''),hedef=a.hedef*60,d0=durum();
   // Bitire basılmamış (duraklatılmış) oturum da bugünün süresine sayılır
-  const sureGun=g=>toplam(kayitlar().filter(k=>gun(k.zaman)===g))+(g===bugun&&!d0.mola?gecen(d0):0);
+  const sureGun=g=>gunSure(g)+(g===bugun&&!d0.mola?gecen(d0):0);
   let g='';
   if(new Date().getHours()>=a.uyari){if(gorulen!==bugun&&sureGun(bugun)<hedef)g=bugun}
-  else if(gorulen<dun&&kayitlar().some(k=>gun(k.zaman)<=dun)&&sureGun(dun)<hedef)g=dun;
+  else if(gorulen<dun&&[...gunOzeti().keys()].some(g=>g<=dun)&&sureGun(dun)<hedef)g=dun;
   if(!g)return;
   koy('uyari',g);navigator.vibrate?.([200,120,200]);
   const sn=sureGun(g),kutu=el('div',{className:'bayrak uyari',role:'alertdialog'},
@@ -1424,7 +1432,7 @@ function sadeTazele(){
   const d=durum(),g=gecen(d),h=hedefSn(d),t=saat(h?Math.ceil(Math.max(0,h-g)):g),yazi=t.startsWith('00:')?t.slice(3):t;
   $('sDers').textContent=d.mola?'Mola':d.ders;
   $('sSure').textContent=yazi;$('sSure').classList.toggle('uzun',yazi.length>5);
-  const bugun=toplam(kayitlar().filter(k=>gun(k.zaman)===gun()))+(d.mola?0:g),hedef=ayar().hedef*60;
+  const bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
   $('sDolu').style.width=Math.min(100,(h?g/h:bugun/hedef)*100)+'%';
   $('sAlt').textContent=!d.bas?(g?'Duraklatıldı':'Hazır'):'Bugün '+kisa(bugun);
   const ad=d.bas?'dur':'oynat',tus=$('sTus');
@@ -1455,7 +1463,7 @@ function tazele(){
   $("yay").style.stroke=d.mola?"var(--yesil)":"var(--vurgu)";
   $("yay").style.strokeDashoffset=100-oran*100;
   $("yay").style.opacity=oran?1:0;
-  const bugun=toplam(kayitlar().filter(k=>gun(k.zaman)===gun()))+(d.mola?0:g),hedef=ayar().hedef*60;
+  const bugun=gunSure(gun())+(d.mola?0:g),hedef=ayar().hedef*60;
   const dersBugun=document.querySelector('.dersKart em');
   if(dersBugun){const sn=bugunSure(d.ders)+(d.mola?0:g);dersBugun.textContent=sn>=1?'bugün '+kisa(Math.floor(sn)):'';dersBugun.hidden=sn<1}
   if($('hedef'))$('hedef').textContent=`Günlük hedef   ${kisa(bugun)} / ${kisa(hedef)}`+(bugun>=hedef?"  ✓":"");
@@ -1568,7 +1576,7 @@ function gecmis(){
   const hizli=[15,30,45,60].map(n=>el("button",{textContent:n,className:n===Number(elle.dk)?"secili":"",onclick:()=>{dk.value=n;isaretle()}}));
   const isaretle=()=>{elle.dk=dk.value;hizli.forEach(b=>b.className=b.textContent===dk.value?"secili":"")};
   dk.oninput=isaretle;
-  const adim=f=>{dk.value=Math.min(1440,Math.max(5,(Number(dk.value)||0)+f));isaretle()};
+  const adim=f=>{const o=Number(dk.value)||0;let y=o+f;if(f<0)y=Math.max(y,Math.min(o,5));dk.value=Math.min(1440,Math.max(1,y));isaretle()}; // − değeri asla yükseltmez
   // Elle süre, sekmelerde seçili güne eklenir
   const hedefGun=gecmisGun||gun();
   const gunAdi=hedefGun===gun()?"":new Date(hedefGun+"T12:00").toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
