@@ -325,6 +325,73 @@ body.odakli:has(#ufuk) .marka{opacity:.22}
 .sade:has(canvas) .sCizgi{margin:14px auto 10px}
 #ufuk canvas.yok{width:56%;aspect-ratio:1;margin:36px auto;border-radius:50%;background:#000;box-shadow:0 0 0 3px #ffd9a0,0 0 60px 16px #c96a1e}
 .secici.dort{display:grid;grid-template-columns:1fr 1fr}
+/* ===== İstatistik ===== */
+#st{display:grid;gap:14px;font-variant-numeric:tabular-nums}
+#st>div:empty{display:none}
+#st.gir>*{animation:stGel .6s cubic-bezier(.2,.8,.2,1) backwards}
+#st.gir>:nth-child(2){animation-delay:.06s}#st.gir>:nth-child(3){animation-delay:.12s}#st.gir>:nth-child(4){animation-delay:.18s}
+#st.gir .stHalka .dolu{animation:stCiz 1.3s .15s cubic-bezier(.2,.8,.2,1) backwards}
+#st.gir .stSutun i{animation:stBuyu .8s .2s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes stGel{from{opacity:0;transform:translateY(16px)}}@keyframes stCiz{from{stroke-dasharray:0 100}}@keyframes stBuyu{from{transform:scaleY(0)}}
+.stKart{min-width:0;padding:18px;border-radius:24px;border:1px solid var(--cizgi);background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.012))}
+.stKart p{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--soluk)}
+.stKahraman{text-align:center;padding-top:24px;border-color:color-mix(in srgb,var(--vurgu) 26%,transparent);background:radial-gradient(90% 60% at 50% 0,color-mix(in srgb,var(--vurgu) 17%,transparent),transparent 70%),linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.01))}
+.stHalka{position:relative;width:min(230px,68vw);margin:0 auto}
+.stHalka svg{display:block;transform:rotate(-90deg);overflow:visible}
+.stHalka circle{fill:none;stroke-width:5}
+.stHalka .iz{stroke:rgba(255,255,255,.07)}
+.stHalka .dolu{stroke:url(#stG);stroke-linecap:round;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--vurgu) 70%,transparent))}
+.stHalka>div{position:absolute;inset:0;display:grid;place-content:center;gap:4px}
+.stHalka small{font-size:10px;letter-spacing:.36em;color:var(--soluk)}
+.stHalka b{font-size:36px;font-weight:200;white-space:nowrap}
+.stHalka em{font-style:normal;font-size:13px;color:var(--vurgu2)}
+.stUc{display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;border-top:1px solid var(--cizgi);padding-top:14px}
+.stUc>div+div{border-left:1px solid var(--cizgi)}
+.stUc span,.stIc span{display:block;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--soluk)}
+.stUc b{display:block;margin-top:6px;font-weight:300;font-size:18px;white-space:nowrap}
+#st .arti{color:#5fd6a0}#st .eksi{color:#ff7b72}
+#st .stSec{margin:4px 0 0}
+.stNav{display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.stOk{display:grid;place-items:center;padding:0 0 3px;line-height:1;width:36px;height:36px;border-radius:50%;border:1px solid var(--cizgi);background:none;color:inherit;font-size:20px}
+.stOk:disabled{opacity:.2}
+.stBuyuk{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.stBuyuk b{font-size:34px;font-weight:200}.stBuyuk span{font-size:12px}
+.stAlt,.stSecilen{font-size:12px;color:var(--soluk);margin-top:4px}
+.stSecilen{text-align:center;margin-top:12px;color:var(--vurgu2)}
+.stGrafik{position:relative;height:170px;margin-top:20px}
+.stSutun{display:flex;gap:7px;height:100%}.stSutun.ay{gap:2px}
+.stSutun button{flex:1;min-width:0;display:flex;flex-direction:column;padding:0;border:0;background:none;color:var(--soluk);font-size:10px}
+.stSutun button>div{flex:1;display:flex;align-items:flex-end;justify-content:center}
+.stSutun i{width:100%;max-width:22px;border-radius:7px 7px 2px 2px;background:rgba(255,255,255,.16);transform-origin:bottom}
+.stSutun .tam i{background:linear-gradient(var(--vurgu2),var(--vurgu));box-shadow:0 0 12px -2px var(--vurgu)}
+.stSutun .bugun{color:var(--vurgu2);font-weight:700}.stSutun .bugun:not(.tam) i{background:color-mix(in srgb,var(--vurgu) 65%,transparent)}
+.stSutun .sec i{outline:1px solid var(--vurgu2);outline-offset:2px}
+.stSutun span{height:20px;line-height:24px;white-space:nowrap;overflow:visible}
+.stHedef{position:absolute;left:0;right:0;border-top:1px dashed color-mix(in srgb,var(--vurgu) 45%,transparent);pointer-events:none}
+.stHedef span{position:absolute;right:0;bottom:2px;font-size:9px;letter-spacing:.2em;color:var(--soluk)}
+.stBas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:14px}
+.stBas h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.26em;text-transform:uppercase}
+.stBas span{font-size:12px;color:var(--soluk)}
+.stSerit{display:flex;gap:3px;height:8px;border-radius:9px;overflow:hidden;background:rgba(255,255,255,.06);margin-bottom:6px}
+.stDers{display:grid;grid-template-columns:8px 1fr auto auto 34px;align-items:center;gap:10px;padding:11px 0;font-size:14px}
+.stDers+.stDers{border-top:1px solid var(--cizgi)}
+.stDers i{width:8px;height:8px;border-radius:50%}.stDers em{font-style:normal;font-size:11px}
+.stDers b{font-weight:400}.stDers small{text-align:right;color:var(--soluk)}.stDers.stBos{opacity:.5}
+.stIsi{display:grid;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(18,1fr);grid-auto-flow:column;gap:3px}
+.stIsi i,.stLejant i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.055)}
+#st i.s1{background:color-mix(in srgb,var(--vurgu) 28%,transparent)}#st i.s2{background:color-mix(in srgb,var(--vurgu) 52%,transparent)}
+#st i.s3{background:color-mix(in srgb,var(--vurgu) 78%,transparent)}#st i.s4{background:var(--vurgu2);box-shadow:0 0 7px -1px var(--vurgu)}
+.stIsi i.yok{visibility:hidden}.stIsi i.sec{outline:2px solid var(--yazi,#fff);outline-offset:1px}
+.stLejant{display:flex;justify-content:flex-end;align-items:center;gap:4px;margin-top:12px;font-size:10px;color:var(--soluk)}
+.stLejant i{width:10px}
+.stOturum{display:grid;grid-template-columns:48px 1fr auto;gap:10px;padding:9px 0;font-size:14px;border-top:1px solid var(--cizgi)}
+.stOturum time{color:var(--soluk);font-size:12px}.stOturum b{font-weight:400}
+.stIc{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stIc>div{min-width:0;padding:16px;border-radius:20px;border:1px solid var(--cizgi);background:linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+.stIc b{display:block;margin:10px 0 3px;font-size:22px;font-weight:300;color:var(--vurgu2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stIc small{font-size:11px;color:var(--soluk)}
+.stSinav .stBuyuk{margin:0}
+@media (prefers-reduced-motion:reduce){#st *{animation:none!important}}
 /* ===== Görünüm ayrıntıları (Ayarlar'dan tek tek kapatılır) ===== */
 /* 1. Alt menü: sadece seçili sekmede yazı */
 body.g-menu nav button{align-content:center;transition:flex-grow .3s ease,background .25s,color .25s,font-size .25s,gap .25s}
@@ -582,7 +649,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="9.7";
+const SURUM="10.0";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -688,7 +755,7 @@ function haftaGunleri(geri){
   const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-(t.getDay()+6)%7-7*geri);
   return Array.from({length:7},(_,i)=>{const g=new Date(t);g.setDate(g.getDate()+i);return g});
 }
-function git(s){haftaGeri=0;gecmisGun="";sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz()}
+function git(s){haftaGeri=0;stGeri=0;stGir=true;gecmisGun="";sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz()}
 // ad, vurgu, açık ton, düğme yazısı, zemin ışığı, zemin
 const TEMALAR=[
   ["Ferrari","#d91e18","#ef3b30","#ffffff","#1f0f10","#08080a","#08080a"],
@@ -1524,64 +1591,113 @@ function sureYaz(sn,sinif){
   const dk=Math.floor(sn/60),p=sn>0&&sn<60?[[Math.floor(sn),"sn"]]:dk<60?[[dk,"dk"]]:[[Math.floor(dk/60),"sa"],[dk%60,"dk"]];
   return el("div",{className:sinif},...p.flatMap(([n,b])=>[el("span",{textContent:n}),el("small",{textContent:b})]));
 }
-let dersKapsam="bugun",dersGun=0;
+let stAralik='hafta',stGeri=0,stGun=0,stGir=true;
+const stKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
+const stOnce=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-n);return t};
+const stTarih=(t,o={day:'numeric',month:'long'})=>new Date(t).toLocaleDateString('tr-TR',o);
+const stSure=s=>s>=3600?kisa(s).replace(' 0 dk',''):kisa(s);
 function istatistik(){
-  const k=kayitlar(),gunler={},d0=durum();
+  const k=kayitlar(),d0=durum();
   if(!d0.mola&&gecen(d0)>=1)k.push({ders:d0.ders,sure:Math.floor(gecen(d0)),zaman:d0.ilk||Date.now()});
-  k.forEach(x=>gunler[gun(x.zaman)]=(gunler[gun(x.zaman)]||0)+x.sure);
-  const once=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-n);return t};
-  const haftaVerisi=geri=>haftaGunleri(geri).map(t=>[t,gunler[gun(t)]||0]);
-  const hafta=haftaVerisi(haftaGeri),buHafta=haftaVerisi(0).reduce((t,x)=>t+x[1],0);
-  const hedef=ayar().hedef*60,bugun=gunler[gun()]||0,haftalik=hafta.reduce((t,x)=>t+x[1],0);
-  let seri=0;for(let n=bugun>=hedef?0:1;(gunler[gun(once(n))]||0)>=hedef;n++)seri++;
-  const enCok=Math.max(hedef,...hafta.map(x=>x[1])),yuzde=Math.floor(bugun/hedef*100);
+  // tüm kayıtlar tek geçişte güne göre toplanır
+  const G=new Map(),saat=[0,0,0,0],sonDers={};let tumu=0;
+  for(const x of k){
+    const a=stKey(x.zaman);let g=G.get(a);if(!g)G.set(a,g={t:0,d:{},l:[]});
+    g.t+=x.sure;g.d[x.ders]=(g.d[x.ders]||0)+x.sure;g.l.push(x);tumu+=x.sure;
+    const h=new Date(x.zaman).getHours();saat[h<5?3:h<12?0:h<17?1:h<22?2:3]+=x.sure;
+    sonDers[x.ders]=Math.max(sonDers[x.ders]||0,x.zaman);
+  }
+  const hedef=Math.max(60,ayar().hedef*60),al_=t=>G.get(stKey(t))?.t||0;
+  const bugun=al_(Date.now()),oran=bugun/hedef,simdi=new Date();
+  let seri=0;for(let n=bugun>=hedef?0:1;al_(stOnce(n))>=hedef;n++)seri++;
+  // dünün bu saatine kadar yapılan
+  const kes=Date.now()-864e5,dun=(G.get(stKey(kes))?.l||[]).reduce((t,x)=>t+Math.max(0,Math.min(x.sure,(kes-x.zaman)/1000)),0),fark=bugun-dun;
+  const kok=el('div',{id:'st',className:stGir?'gir':''});stGir=false;
+  const kutu=(sinif,...c)=>el('section',{className:'stKart '+sinif},...c);
+  const bas=(ad,alt)=>el('div',{className:'stBas'},el('h3',{textContent:ad}),el('span',{textContent:alt||''}));
+  const cift=(ad,deger,sinif='')=>el('div',{className:sinif},el('span',{textContent:ad}),el('b',{textContent:deger}));
 
-  ekle(el("div",{className:"marka"},el("b",{textContent:"İstatistik"}),
-    el("span",{className:"soluk",textContent:new Date().toLocaleDateString("tr-TR",{day:"numeric",month:"long"})})));
+  // --- bugün halkası
+  const halka=el('div',{className:'stHalka'});
+  halka.innerHTML=`<svg viewBox='0 0 120 120'><defs><linearGradient id='stG' x1='0' y1='0' x2='1' y2='1'><stop offset='0' style='stop-color:var(--vurgu2)'/><stop offset='1' style='stop-color:var(--vurgu)'/></linearGradient></defs>
+   <circle cx='60' cy='60' r='55' class='iz'/><circle cx='60' cy='60' r='55' class='dolu' pathLength='100' style='stroke-dasharray:${Math.min(100,oran*100)} 100;opacity:${bugun?1:0}'/></svg>`;
+  halka.append(el('div',{},el('small',{textContent:'BUGÜN'}),el('b',{textContent:stSure(bugun)}),el('em',{textContent:'%'+Math.floor(oran*100)})));
+  kok.append(kutu('stKahraman',halka,el('p',{textContent:oran>=1?'Günlük hedef tamam. Gerisi kâr.':'Hedefe '+stSure(hedef-bugun)+' kaldı'}),
+    el('div',{className:'stUc'},cift('Seri',seri+' gün'),cift('Düne göre',(fark<0?'−':'+')+stSure(Math.abs(fark)),fark<0?'eksi':'arti'),cift('Toplam',tumu>=36000?Math.round(tumu/3600)+' sa':stSure(tumu)))));
 
-  const cubuk=el("i");cubuk.style.width=Math.min(100,yuzde)+"%";
-  ekle(el("div",{className:"vitrin"},el("div",{className:"etiket",textContent:"Bugün"}),sureYaz(bugun,"dev"),
-    el("div",{className:"cubuk"},cubuk),
-    el("div",{className:"iki soluk"},el("span",{textContent:"%"+yuzde+" tamamlandı"}),el("span",{textContent:"Hedef "+kisa(hedef).replace(" 0 dk","")}))));
+  // --- dönem
+  const donem=geri=>{
+    if(stAralik==='hafta')return haftaGunleri(geri).map(t=>({ad:stTarih(t,{weekday:'short'}),uzun:stTarih(t,{day:'numeric',month:'long',weekday:'long'}),gunler:[t]}));
+    const gunleri=(y,m)=>Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>new Date(y,m,i+1,12));
+    if(stAralik==='ay'){const m=new Date(simdi.getFullYear(),simdi.getMonth()-geri,1);return gunleri(m.getFullYear(),m.getMonth()).map(t=>({ad:t.getDate()%5===1?t.getDate():'',uzun:stTarih(t,{day:'numeric',month:'long',weekday:'long'}),gunler:[t]}))}
+    return Array.from({length:12},(_,i)=>{const m=new Date(simdi.getFullYear(),simdi.getMonth()-11+i-12*geri,1,12);return {ad:stTarih(m,{month:'narrow'}),uzun:stTarih(m,{month:'long',year:'numeric'}),gunler:gunleri(m.getFullYear(),m.getMonth())}});
+  };
+  const kovalar=donem(stGeri),gunler=kovalar.flatMap(x=>x.gunler),bugunK=stKey(Date.now());
+  const gecenGun=Math.max(1,gunler.filter(t=>stKey(t)<=bugunK).length);
+  // adil kıyas: önceki dönemin aynı sayıda günü
+  const oncekiG=donem(stGeri+1).flatMap(x=>x.gunler).slice(0,stGeri?undefined:gecenGun);
+  const derslerde=liste=>{const o={};liste.forEach(t=>Object.entries(G.get(stKey(t))?.d||{}).forEach(([a,s])=>o[a]=(o[a]||0)+s));return o};
+  const sim=derslerde(gunler),once=derslerde(oncekiG),top=o=>Object.values(o).reduce((a,b)=>a+b,0);
+  const T=top(sim),TO=top(once),degisim=TO?Math.round((T-TO)/TO*100):null;
+  const ilk=k.length?Math.min(...k.map(x=>x.zaman)):Date.now();
+  kok.append(el('div',{className:'secici stSec'},...[['hafta','Hafta'],['ay','Ay'],['yil','Yıl']].map(([m,t])=>dugme(t,()=>{stAralik=m;stGeri=0;ciz()},stAralik===m?'secili':''))));
+  const ok=(y,et,kapali,adim)=>el('button',{className:'stOk',textContent:y,ariaLabel:et,disabled:kapali,onclick:()=>{stGeri+=adim;ciz()}});
+  const baslikD=stAralik==='hafta'?(stGeri?stTarih(gunler[0])+' – '+stTarih(gunler[6]):'Bu hafta'):stAralik==='ay'?stTarih(gunler[0],{month:'long',year:'numeric'}):(stGeri?stTarih(gunler[0],{month:'short',year:'numeric'})+' – '+stTarih(gunler.at(-1),{month:'short',year:'numeric'}):'Son 12 ay');
+  const degerler=kovalar.map(x=>{const s=x.gunler.reduce((t,g)=>t+al_(g),0);const n=x.gunler.filter(g=>stKey(g)<=bugunK).length;return {...x,s,y:stAralik==='yil'?s/Math.max(1,n):s}});
+  const tavan=Math.max(hedef*1.15,...degerler.map(x=>x.y));
+  const secilen=el('div',{className:'stSecilen',textContent:stAralik==='yil'?'Sütunlar günlük ortalamayı gösterir':'Ayrıntı için bir güne dokun'});
+  const ayrinti=el('div',{});
+  const gunAc=t=>{
+    stGun=stKey(t);const g=G.get(stGun);
+    ayrinti.replaceChildren(kutu('stGunluk',bas(stTarih(t,{day:'numeric',month:'long',weekday:'long'}),g?stSure(g.t):''),
+      ...(g?[...g.l].sort((a,b)=>a.zaman-b.zaman).map(x=>el('div',{className:'stOturum'},el('time',{textContent:stTarih(x.zaman,{hour:'2-digit',minute:'2-digit'})}),el('span',{textContent:x.ders}),el('b',{textContent:stSure(x.sure)}))):[el('p',{textContent:'Bu gün çalışma kaydı yok.'})])));
+    kok.querySelectorAll('.stIsi i').forEach(i=>i.classList.toggle('sec',+i.dataset.g===stGun));
+  };
+  const sutunlar=el('div',{className:'stSutun '+stAralik},...degerler.map(x=>{
+    const c=el('i');c.style.height=x.y?Math.max(3,x.y/tavan*100)+'%':'2px';
+    const b=el('button',{className:(x.y>=hedef?'tam':'')+(x.gunler.some(g=>stKey(g)===bugunK)?' bugun':''),ariaLabel:x.uzun+': '+stSure(x.s),onclick:()=>{
+      sutunlar.querySelectorAll('button').forEach(e=>e.classList.toggle('sec',e===b));
+      secilen.textContent=x.uzun+' · '+stSure(x.s);if(stAralik!=='yil')gunAc(x.gunler[0])}},el('div',{},c),el('span',{textContent:x.ad}));
+    return b}));
+  const cizgi=el('div',{className:'stHedef'},el('span',{textContent:'hedef'}));cizgi.style.bottom=`calc(20px + ${hedef/tavan} * (100% - 20px))`;
+  kok.append(kutu('',el('div',{className:'stNav'},ok('‹','Önceki dönem',stKey(gunler[0])<=stKey(ilk),1),el('b',{textContent:baslikD}),ok('›','Sonraki dönem',!stGeri,-1)),
+    el('div',{className:'stBuyuk'},el('b',{textContent:stSure(T)}),degisim===null?'':el('span',{className:degisim<0?'eksi':'arti',textContent:(degisim<0?'▼ %':'▲ %')+Math.abs(degisim)})),
+    el('div',{className:'stAlt',textContent:'Günlük ortalama '+stSure(T/gecenGun)+' · hedef tutan gün '+gunler.filter(t=>al_(t)>=hedef).length}),
+    el('div',{className:'stGrafik'},cizgi,sutunlar),secilen));
 
-  ekle(el("div",{className:"ucluk"},...[["Bu hafta",sureYaz(buHafta,"orta2")],["Toplam",sureYaz(toplam(k),"orta2")],
-    ["Seri",el("div",{className:"orta2"},el("span",{textContent:seri}),el("small",{textContent:"gün"}))]]
-    .map(([a,v])=>el("div",{},v,el("div",{className:"etiket",textContent:a})))));
+  // --- dersler
+  const renk=['var(--vurgu)','var(--vurgu2)','#6f9bff','#4fd1a5','#c58bff','#ff9f6e','#8b8a94'];
+  const adlar=[...new Set([...dersler(),...Object.keys(sim)])].sort((a,b)=>(sim[b]||0)-(sim[a]||0));
+  const serit=el('div',{className:'stSerit'},...adlar.filter(a=>sim[a]).map((a,i)=>{const e=el('i');e.style.cssText=`flex:${sim[a]};background:${renk[i%7]}`;return e}));
+  kok.append(kutu('',bas('Dersler',T?adlar.filter(a=>sim[a]).length+' ders':''),serit,...adlar.map((a,i)=>{
+    const s=sim[a]||0,f=s-(once[a]||0),nokta=el('i');nokta.style.background=s?renk[i%7]:'var(--kart2)';
+    return el('div',{className:'stDers'+(s?'':' stBos')},nokta,el('span',{textContent:a}),el('em',{className:f<0?'eksi':'arti',textContent:f&&TO?(f<0?'▼ ':'▲ ')+stSure(Math.abs(f)):''}),el('b',{textContent:s?stSure(s):'–'}),el('small',{textContent:T?'%'+Math.round(s/T*100):''}))})));
 
-  const sutunlar=hafta.map(([t,sn])=>{const c=el("i");c.style.height=sn?Math.max(5,sn/enCok*100)+"%":"0";
-    return el("div",{className:gun(t)===gun()?"bugun":"",title:kisa(sn)},el("div",{className:"yol"},c),
-      el("span",{textContent:t.toLocaleDateString("tr-TR",{weekday:"short"})}),el("small",{className:"deger",textContent:sn>=3600?(sn/3600).toFixed(1).replace(".0","").replace(".",",")+" sa":sn>=60?Math.floor(sn/60)+" dk":sn?sn+" sn":"–"}))});
-  const cizgi=el("div",{className:"hedefCizgi"});cizgi.style.bottom=(hedef/enCok*100)+"%";
-  const ilkGun=k.length?gun(Math.min(...k.map(x=>x.zaman))):gun();
-  const ok=(yazi,etiket,kapali,adim)=>el("button",{className:"hOk",textContent:yazi,ariaLabel:etiket,disabled:kapali,onclick:()=>{haftaGeri+=adim;ciz()}});
-  const tarih=t=>t.toLocaleDateString("tr-TR",{day:"numeric",month:"long"});
-  const gunSayisi=haftaGeri?7:(new Date().getDay()+6)%7+1;
-  const gt=new Date();gt.setHours(12,0,0,0);gt.setDate(gt.getDate()-dersGun);const bg=gun(gt),hg=new Set(haftaGunleri(0).map(t=>gun(t)));
-  const kk=k.filter(x=>dersKapsam==="tum"||(dersKapsam==="hafta"?hg.has(gun(x.zaman)):gun(x.zaman)===bg));
-  const d={};kk.forEach(x=>d[x.ders]=(d[x.ders]||0)+x.sure);
-  const tum=toplam(kk),sirali=Object.entries(d).sort((a,b)=>b[1]-a[1]);
-  const ilkG=k.length?gun(Math.min(...k.map(x=>x.zaman))):gun();
-  const gunBas=dersKapsam==="bugun"?el("div",{className:"haftaBas"},
-    el("button",{className:"hOk",textContent:"‹",ariaLabel:"Önceki gün",disabled:bg<=ilkG,onclick:()=>{dersGun++;ciz()}}),
-    el("div",{},el("b",{textContent:dersGun===0?"Bugün":dersGun===1?"Dün":gt.toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"})}),
-      el("div",{className:"soluk",textContent:tum?kisa(tum)+" çalışma":"Çalışma yok"})),
-    el("button",{className:"hOk",textContent:"›",ariaLabel:"Sonraki gün",disabled:dersGun===0,onclick:()=>{dersGun--;ciz()}})):document.createDocumentFragment();
-  ekle(baslik("Dersler"),el("div",{className:"secici"},...[["bugun","Günlük"],["hafta","Bu hafta"],["tum","Tümü"]].map(([m,t])=>dugme(t,()=>{dersKapsam=m;dersGun=0;ciz()},dersKapsam===m?"secili":""))),gunBas,kart(...(sirali.length?sirali.map(([ad,sn])=>{const c=el("i");c.style.width=(sn/tum*100)+"%";
-      return el("div",{className:"dersSatir"},el("div",{className:"iki"},el("span",{textContent:ad}),
-        el("span",{className:"soluk",textContent:kisa(sn)+"  ·  %"+Math.round(sn/tum*100)})),el("div",{className:"cubuk ince"},c))})
-    :[el("div",{className:"soluk orta",textContent:dersKapsam==="tum"?"İlk oturumunu bitirince dersler burada sıralanır.":dersKapsam==="bugun"?"Bu gün hiç çalışma kaydı yok.":"Bu hafta henüz çalışmadın."})])));
-  if(sirali.length)ekle(kart(el("div",{className:"iki"},el("span",{className:"soluk",textContent:"En uzun oturum"}),
-    el("b",{textContent:kisa(Math.max(...kk.map(x=>x.sure)))}))));
-  ekle(baslik("Haftalık ritim"),kart(
-    el("div",{className:"haftaBas"},ok("‹","Önceki hafta",gun(hafta[0][0])<=ilkGun,1),
-      el("div",{},el("b",{textContent:haftaGeri===0?"Bu hafta":haftaGeri===1?"Geçen hafta":haftaGeri+" hafta önce"}),
-        el("div",{className:"soluk",textContent:tarih(hafta[0][0])+" – "+tarih(hafta[6][0])})),
-      ok("›","Sonraki hafta",haftaGeri===0,-1)),
-    el("div",{className:"iki"},el("span",{className:"soluk",textContent:"Haftalık toplam"}),el("b",{textContent:kisa(haftalik)})),
-    el("div",{className:"iki"},el("span",{className:"soluk",textContent:"Günlük ortalama"}),el("b",{textContent:kisa(haftalik/gunSayisi)})),
-    el("div",{className:"ritim"},el("div",{className:"hedefAlan"},cizgi),...sutunlar),
-    el("div",{className:"soluk orta",textContent:"Kesik çizgi günlük hedefin"})));
+  // --- ısı haritası
+  const isi=el('div',{className:'stIsi'},...Array.from({length:18},(_,h)=>haftaGunleri(17-h)).flat().map(t=>{
+    const a=stKey(t),r=al_(t)/hedef,e=el('i',{className:a>bugunK?'yok':'s'+(r>=1?4:r>=.6?3:r>=.25?2:r>0?1:0),title:stTarih(t),onclick:()=>{if(a<=bugunK)gunAc(t)}});e.dataset.g=a;return e}));
+  kok.append(kutu('',bas('Süreklilik','son 18 hafta'),isi,el('div',{className:'stLejant'},el('span',{textContent:'Az'}),...[0,1,2,3,4].map(n=>el('i',{className:'s'+n})),el('span',{textContent:'Hedef'}))),ayrinti);
 
+  // --- içgörüler
+  const iv=['Sabah','Öğle','Akşam','Gece'],en=saat.indexOf(Math.max(...saat));
+  let rekor=null;G.forEach(g=>{if(!rekor||g.t>rekor.t)rekor=g});
+  const ihmal=dersler().map(a=>[a,sonDers[a]?Math.round((stOnce(0)-new Date(sonDers[a]).setHours(12,0,0,0))/864e5):1e9]).sort((a,b)=>b[1]-a[1])[0];
+  const ic=(ad,d,alt)=>el('div',{},el('span',{textContent:ad}),el('b',{textContent:d}),el('small',{textContent:alt}));
+  kok.append(el('div',{className:'stIc'},
+    ic('En verimli',tumu?iv[en]:'–',tumu?'sürenin %'+Math.round(saat[en]/tumu*100)+' kadarı':''),
+    ic('Rekor gün',rekor?stSure(rekor.t):'–',rekor?stTarih(rekor.l[0].zaman):''),
+    ic('Ortalama oturum',k.length?stSure(tumu/k.length):'–',k.length+' oturum'),
+    ic('En çok beklettiğin',ihmal?ihmal[0]:'–',!ihmal?'':ihmal[1]>=1e9?'henüz hiç çalışılmadı':ihmal[1]?ihmal[1]+' gündür bekliyor':'hepsi güncel')));
+
+  // --- sınav temposu
+  const sinav=al('sinav',[]).map(x=>({ad:x.ad,t:new Date(x.tarih+'T'+(x.saat||'00:00')).getTime()})).filter(x=>x.t>Date.now()).sort((a,b)=>a.t-b.t)[0];
+  if(sinav){
+    const gunSay=Math.ceil((sinav.t-Date.now())/864e5),gecmisGun_=Math.min(14,Math.max(1,Math.round((stOnce(0)-new Date(ilk).setHours(12,0,0,0))/864e5)));
+    let son=0;for(let n=1;n<=gecmisGun_;n++)son+=al_(stOnce(n));const ort=son/gecmisGun_;
+    kok.append(kutu('stSinav',bas(sinav.ad+' temposu',gunSay+' gün kaldı'),el('div',{className:'stBuyuk'},el('b',{textContent:'≈ '+Math.round(ort*gunSay/3600)+' saat'})),
+      el('p',{textContent:`Son ${gecmisGun_} günün ortalaması (${stSure(ort)}/gün) ile sınava kadar. Her gün 30 dk eklersen +${Math.round(gunSay/2)} saat.`})));
+  }
+  ekle(el('div',{className:'marka'},el('b',{textContent:'İstatistik'}),el('span',{className:'soluk',textContent:stTarih(Date.now())})),kok);
 }
 let elle={ders:"",dk:30},gecmisGun="";
 // Verilen günde, şu anki saate denk gelen zaman
@@ -1755,7 +1871,7 @@ document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault
 // Sayaç çalışırken İstatistik sayfası her saniye kendiliğinden yenilenir
 let sonSaniye=-1;
 function istatistikTazele(){
-  const d=durum(),sn=Math.floor(gecen(d));
+  const d=durum(),sn=Math.floor(gecen(d)/30);
   if(sayfa!=="istatistik"||!d.bas||sn===sonSaniye)return;
   sonSaniye=sn;ciz();
 }
