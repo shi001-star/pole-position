@@ -211,6 +211,8 @@ html,body{overflow-x:clip;overscroll-behavior-y:none}
 body.odakli nav,body.odakli .kKomp{display:none}
 /* kart silinmez, yerinde görünmez olur: sayfa boyu değişmeyince WebView eski görüntüsünü altta bırakmaz */
 body.odakli .sKap{visibility:hidden}
+/* sayaç çalışırken, her şey ekrana sığıyorsa sayfa sabit kalır */
+html.sabit,html.sabit body{overflow:hidden;height:var(--tamH,100%)}
 .tut{position:relative;width:min(256px,66vw);aspect-ratio:1;margin:28px auto 14px}
 @keyframes tDon{to{transform:rotate(360deg)}}
 .tSaat{text-align:center}
@@ -576,7 +578,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.8";
+const SURUM="10.9";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -731,6 +733,13 @@ function popUygula(){
   const n=document.querySelectorAll("#ekran ."+popSon.c)[popSon.i];popSon=null;
   if(n){n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop")}
 }
+function sabitle(){
+  const h=document.documentElement;h.classList.remove('sabit');
+  if(!document.body.classList.contains('odakli'))return;
+  const alt=Math.max(0,...[...$("ekran").children].filter(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden').map(e=>e.getBoundingClientRect().bottom+scrollY));
+  if(alt<=Math.max(innerHeight,parseInt(h.style.getPropertyValue('--tamH'))||0)){scrollTo(0,0);h.classList.add('sabit')}
+}
+addEventListener('resize',()=>sabitle());
 function ciz(){
   if(yuklendi&&ayar().tasarim==='kokpit'){const y=ayar();y.tasarim='kadran';koy('ayar',y)}
   const kaydirma=scrollY; // yenilenince bulunduğun yerde kal
@@ -747,6 +756,7 @@ function ciz(){
   }
   tazele();
   scrollTo(0,kaydirma);
+  sabitle();
   popUygula();
   if(yuklendi&&!ilkCizildi){ilkCizildi=true;if(durum().bas){uyanik(true);sesHazirla()}{const son=al("sonSurum","");if(son&&son!==SURUM)setTimeout(()=>bildir("Güncellendi · Sürüm "+SURUM),900);if(son!==SURUM)koy("sonSurum",SURUM)}if(sayfa==="sayac")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
 }
