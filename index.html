@@ -9,10 +9,12 @@
 #ekran:has(#ufuk) .tOzet b{font-family:ufukR,system-ui,sans-serif;font-size:24px;color:#fff3da}
 #ekran:has(#ufuk) .tOzet span{color:#b59a6c}
 /* sade sayaç: ince rakam, tek çizgi */
-.tSaat .uRakam{margin-top:10px}
-.tSaat .uRakam #sure{font-size:clamp(56px,16.5vw,66px);font-weight:200;letter-spacing:.05em;background:none;color:#f6f0e4;filter:none;text-shadow:0 0 14px rgba(0,0,0,.9)}
-.tSaat .uRakam.uzun #sure{font-size:clamp(48px,13.5vw,56px)}
-.tSaat .uRakam #salise{font-size:18px;font-weight:200;color:#c9a667;margin-left:5px}
+.tSaat .uRakam{margin-top:12px}
+.tSaat .uRakam #sure{font-family:Georgia,'Noto Serif',serif;font-size:clamp(60px,19vw,68px);font-weight:400;letter-spacing:.02em;background:none;color:#f1dfb8;filter:none;text-shadow:0 2px 18px #000}
+.tSaat .uRakam.uzun #sure{font-size:clamp(44px,13.5vw,52px)}
+.tSaat .uRakam #salise{font-family:Georgia,'Noto Serif',serif;font-size:19px;font-style:italic;font-weight:400;color:#a8905f;margin-left:5px}
+/* sürenin altında ince altın ayraç */
+.tSaat::after{content:'';display:block;width:120px;height:1px;margin:16px auto 6px;background:linear-gradient(90deg,transparent,#d9b36c,transparent)}
 .uEvre #tEvre{font-size:9.5px;font-weight:600;letter-spacing:.46em;color:#c9a667}
 .uEvre i,.uEvre i:first-child,.uEvre i:last-child{display:none}
 </style></head><body>
@@ -230,7 +232,6 @@ body:has(#ufuk){isolation:isolate}
 .uRakam #salise{font-family:inherit;font-size:27px;font-weight:300;color:#c9a667;text-shadow:0 0 8px #000}
 .uRakam #salise:not(:empty){margin-left:2px;min-width:1.45em;text-align:left}
 .uRakam.uzun #sure{font-size:clamp(52px,17vw,68px)}
-#uOlcek{display:block;width:272px;height:16px;margin:6px auto 0}
 #ufuk~.tKumanda{margin-top:10px}
 #ufuk~.tKumanda .kKont{margin-top:0;gap:24px}
 #ufuk~.tKumanda .etiketli{gap:8px;font-size:9.5px;letter-spacing:.24em;padding-left:.12em;text-transform:uppercase;color:#958c7d;text-shadow:0 0 8px #000}
@@ -551,7 +552,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.19";
+const SURUM="10.20";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1247,23 +1248,10 @@ function sayacUfuk(){
   const alan=el('div',{id:'ufuk'},$('sade')?null:k.cv,el('span',{className:'uAd'}));
   ufukDokunma(alan,false);
   ekle(...[modlar,el('div',{className:'cipler gizle'}),alan,
-    el('div',{className:'tSaat'},el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('canvas',{id:'uOlcek'}),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
+    el('div',{className:'tSaat'},el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
     el('div',{className:'tKumanda'},kont,ikinci),turKarti(d),
     el('div',{className:'gizle tOzet'},hucre('Bugün','bugunK'),hucre('Hedefe kalan','kalanK')),sinavKarti()].filter(Boolean));
   if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
-}
-// saniye cetveli: 60 çentik, geçen saniyeler yanar (yalnız saniye değişince çizilir)
-function ufukOlcek(n){
-  const c=$('uOlcek');if(!c||c.dataset.n===String(n))return;c.dataset.n=n;
-  const r=Math.min(devicePixelRatio||1,3),G=272,Y=16;if(c.width!==G*r){c.width=G*r;c.height=Y*r}
-  const x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,G,Y);
-  // tek ince çizgi: dakikanın dolan kısmı altın, ucunda küçük ışık
-  const bas=46,en=180,uc=bas+en*Math.max(0,n)/60;
-  x.fillStyle='rgba(255,240,220,.14)';x.fillRect(bas,7.5,en,1);
-  const g=x.createLinearGradient(bas,0,uc+1,0);g.addColorStop(0,'rgba(226,189,122,0)');g.addColorStop(1,'#f3dcae');
-  x.fillStyle=g;x.fillRect(bas,7.5,uc-bas,1);
-  x.shadowColor='rgba(255,180,90,.95)';x.shadowBlur=7*r;x.fillStyle='#fff6e0';
-  x.beginPath();x.arc(uc,8,2,0,7);x.fill();x.shadowBlur=0;
 }
 function ufukYazi(g,h){
   const k=uf,d=durum(),run=!!d.bas,{T,n,patla,oran:p}=ufukEvre(g,h);if(!k)return;
@@ -1279,7 +1267,6 @@ function ufukYazi(g,h){
   k.v={g,h,run,mola:d.mola,tur:d.turlar.length,t:simdi};
   const [a,sl]=sureParca(g,h),sure=$('sure');if(sure.textContent!==a){sure.textContent=a;sure.parentNode.classList.toggle('uzun',a.length>5)}
   $('salise').textContent=sl?'.'+sl:'';
-  ufukOlcek(g?+a.slice(-2)+1:0);
   const ev=d.mola?'Mola':patla?'Kuasar'+(n>1?' ×'+n:''):(!g?'Sessizlik':!run?'Zaman durdu':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku')+(n?' · ✦'+n:'');
   if($('tEvre').textContent!==ev)$('tEvre').textContent=ev;
 }
