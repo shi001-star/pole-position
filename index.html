@@ -17,6 +17,23 @@
 #ufuk~.tKumanda .kIkinci,#ekran:has(#ufuk) .tOzet{border:1px solid transparent;background:linear-gradient(180deg,rgba(38,30,23,.82),rgba(11,9,9,.86)) padding-box,linear-gradient(170deg,rgba(255,230,188,.55),rgba(255,230,188,.06) 40%,rgba(214,170,100,.28)) border-box;box-shadow:0 10px 24px rgba(0,0,0,.6)}
 #ekran:has(#ufuk) .tOzet b{font-family:ufukR,system-ui,sans-serif;font-size:24px;color:#fff3da}
 #ekran:has(#ufuk) .tOzet span{color:#b59a6c}
+/* tambur sayaç: her rakam kendi camında döner */
+.tSaat .uRakam{align-items:flex-start;margin-top:8px}
+.tSaat .uRakam #sure{position:absolute;width:1px;height:1px;overflow:hidden;opacity:0;filter:none}
+.tambur{display:flex;gap:14px}
+.tg{display:grid;grid-template-columns:auto auto;gap:4px;position:relative}
+.tSaat .tg small{grid-column:1/-1;text-align:center;font:600 9px system-ui,sans-serif;letter-spacing:.42em;padding-left:.42em;color:#c3a672;text-shadow:0 0 6px #000}
+.tg+.tg::before{content:'';position:absolute;left:-10px;top:28px;width:6px;height:30px;background:radial-gradient(circle 3px at 50% 3px,#ffe9bd 90%,transparent),radial-gradient(circle 3px at 50% 27px,#ffe9bd 90%,transparent);filter:drop-shadow(0 0 4px #f0a84a)}
+.tb{position:relative;width:min(56px,14vw);height:86px;display:grid;place-items:center;overflow:hidden;border-radius:13px;border:1px solid transparent;background:linear-gradient(180deg,#050403,#2b2118 46%,#1b140e 54%,#040303) padding-box,linear-gradient(180deg,#f6dca6,#6e5126 35%,#3a2b17 65%,#c79c57) border-box;box-shadow:0 10px 22px rgba(0,0,0,.8),0 0 18px rgba(240,165,70,.18)}
+.tb b{font:200 66px/1 ufukR,system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;color:#fff0cc;text-shadow:0 0 14px rgba(255,180,80,.55),0 2px 0 #6b4a1c}
+.tb::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.6),transparent 24%,transparent 49%,rgba(0,0,0,.85) 49.4%,rgba(255,225,170,.22) 50.6%,transparent 52%,transparent 74%,rgba(0,0,0,.6))}
+.uRakam #salise{margin-top:56px}
+.uRakam.uzun .tambur{gap:10px}
+.uRakam.uzun .tg{gap:2px}
+.uRakam.uzun .tg+.tg::before{left:-8px;top:19px}
+.uRakam.uzun .tb{width:min(39px,10.2vw);height:68px;border-radius:9px}
+.uRakam.uzun .tb b{font-size:46px}
+.uRakam.uzun #salise{margin-top:42px;font-size:19px}
 </style></head><body>
 <style>
 :root{--arka:#08080a;--orta:#08080a;--kart:rgba(255,255,255,.035);--kart2:rgba(255,255,255,.065);--cizgi:rgba(255,255,255,.08);
@@ -240,7 +257,7 @@ html.sabit,html.sabit body{overflow:hidden;height:var(--tamH,100%)}
 /* ===== Olay Ufku ===== */
 #ekran:has(#ufuk){overflow:visible}
 body:has(#ufuk){isolation:isolate}
-#ufuk{position:relative;height:clamp(186px,calc(100vh - 616px - env(safe-area-inset-top,0px)),400px);margin:0 -20px;touch-action:pan-y}
+#ufuk{position:relative;height:clamp(186px,calc(100vh - 630px - env(safe-area-inset-top,0px)),400px);margin:0 -20px;touch-action:pan-y}
 #ufuk canvas.uSahne{position:absolute;display:block;z-index:-1;pointer-events:none}
 .uAd{position:absolute;right:20px;bottom:4px;font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:#e8c88a;opacity:0;pointer-events:none}
 .uAd.gor{animation:uAd 1.8s ease}
@@ -590,7 +607,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.11";
+const SURUM="10.12";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1235,7 +1252,24 @@ function ufukDongu(z){
   k.m.boya({K1:alan(sade?'.sDers':'.dersKart',110),K2:alan(sade?'.sSure':'.tSaat',170),cx:W/2,cy:H-merkez*oran,Z:k.k*(1+1.5*dalis)/(boy*oran/2),E:Math.max(.05,Math.min(1.45,k.E+k.egim+.55*dalis)),RL:k.RL+Math.sin(simdi*.00011)*.012,
     T:k.T,TS:k.TS,AZ:k.AZ,I:k.I,IG,RO:k.RO,J:k.J,M:k.M,FL:k.FL,F:k.F,PR:p,Y1,Y2,SOL:[.012,.012,sade?.02:.14,.012]});
 }
+function tambur(sure){
+  const kap=el('div',{className:'tambur'});kap.setAttribute('aria-hidden','true');
+  const yaz=()=>{
+    const t=sure.textContent,kalip=t.replace(/\d/g,'0');
+    if(kap.dataset.k!==kalip){
+      kap.dataset.k=kalip;const g=t.split(':'),ad=g.length>2?['SAAT','DK','SN']:['DAKİKA','SANİYE'];
+      kap.replaceChildren(...g.map((p,i)=>el('div',{className:'tg'},...[...p].map(c=>el('span',{className:'tb'},el('b',{textContent:c}))),el('small',{textContent:ad[i]||''}))));
+      return;
+    }
+    const b=kap.querySelectorAll('b');
+    [...t.replace(/:/g,'')].forEach((c,i)=>{if(b[i]&&b[i].textContent!==c){b[i].textContent=c;
+      b[i].animate?.([{transform:'translateY(45%)',opacity:.35},{transform:'none',opacity:1}],{duration:340,easing:'cubic-bezier(.2,.9,.25,1)'})}});
+  };
+  new MutationObserver(yaz).observe(sure,{childList:true,characterData:true,subtree:true});yaz();
+  return kap;
+}
 function sayacUfuk(){
+  const sureEl=el('span',{id:'sure'});
   const d=durum(),basladi=d.bas||d.birikmis;
   if(!dersler().includes(d.ders)){d.ders=dersler()[0];koy('durum',d)}
   const modlar=modSecici(d,basladi),[kont,ikinci]=yKumanda(d,basladi),k=ufukSahne();
@@ -1244,7 +1278,7 @@ function sayacUfuk(){
   const alan=el('div',{id:'ufuk'},$('sade')?null:k.cv,el('span',{className:'uAd'}));
   ufukDokunma(alan,false);
   ekle(...[modlar,el('div',{className:'cipler gizle'}),alan,
-    el('div',{className:'tSaat'},el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},el('span',{id:'sure'}),el('small',{id:'salise'})),el('canvas',{id:'uOlcek'}),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
+    el('div',{className:'tSaat'},el('div',{className:'uEvre'},el('i'),el('div',{id:'tEvre'}),el('i')),el('div',{className:'uRakam'},sureEl,tambur(sureEl),el('small',{id:'salise'})),el('canvas',{id:'uOlcek'}),el('span',{id:'altyazi',hidden:true}),el('span',{id:'ust',hidden:true}),el('span',{id:'yay',hidden:true})),
     el('div',{className:'tKumanda'},kont,ikinci),turKarti(d),
     el('div',{className:'gizle tOzet'},hucre('Bugün','bugunK'),hucre('Hedefe kalan','kalanK')),sinavKarti()].filter(Boolean));
   if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
