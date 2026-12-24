@@ -49,7 +49,9 @@ svg.ikon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;s
 nav{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;padding:7px;border-radius:26px;border:1px solid var(--cizgi);background:rgba(15,15,17,.86);backdrop-filter:blur(18px)}
 /* menünün arkasında içerik yumuşakça kaybolur */
 body::after{content:'';position:fixed;left:0;right:0;bottom:0;height:calc(100px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--arka) 40%);pointer-events:none;z-index:4}
-body.odakli::after,body.odak::after{display:none}
+body.odak::after{display:none}
+/* sayaç çalışırken en altta eski TYT/AYT kartının görüntüsü kalmasın */
+body.odakli::after{height:calc(44px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--arka) 20%);transform:translateZ(0)}
 nav{z-index:6}
 nav button{flex:1;border:0;background:none;color:var(--soluk);font-size:11px;padding:8px 0;display:grid;justify-items:center;gap:4px;border-radius:19px}
 nav button.secili{background:var(--kart2);color:var(--vurgu2)}
@@ -208,7 +210,7 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 /* Sayaç çalışırken sadece kronometre: menü ve ek kartlar gizlenir */
 html,body{overflow-x:clip;overscroll-behavior-y:none}
 #ekran{overflow-x:clip}
-body.odakli{padding-bottom:24px}
+body.odakli{padding-bottom:48px}
 body.odakli nav,body.odakli .sKap,body.odakli .kKomp{display:none}
 body.odakli #ekran{padding-bottom:24px}
 .tut{position:relative;width:min(256px,66vw);aspect-ratio:1;margin:28px auto 14px}
@@ -576,7 +578,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.5";
+const SURUM="10.6";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -762,6 +764,7 @@ function ustBaslik(){
 
 const saatBicim=(...z)=>z.map(iki).join(':');
 function sinavKarti(){
+  if(sayfa==='sayac'&&durum().bas)return null; // çalışırken hiç oluşturma
   if(!al('sinavTohum',0)){koy('sinavTohum',1);if(!al('sinav',[]).length)koy('sinav',[{ad:'TYT',tarih:'2027-06-19',saat:''},{ad:'AYT',tarih:'2027-06-20',saat:''}])}
   const simdi=Date.now();
   const sin=al('sinav',[]).map(x=>({ad:x.ad,saat:x.saat,t:new Date(x.tarih+'T'+(x.saat||'00:00')+':00').getTime()})).filter(x=>x.t-simdi>-864e5).sort((a,b)=>a.t-b.t).slice(0,2);
