@@ -448,7 +448,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .sade .sCizgi i{display:block;height:1px;background:var(--vurgu);width:0}
 .sade .sAlt{font-size:13px;color:var(--soluk);letter-spacing:.06em;min-height:18px}
 .sade .sKont{display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .8s}
-.sade.sakin .sKont{opacity:.22}
+.sade.sakin .sKont{opacity:0;pointer-events:none}
 .sade .sTus{width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;background:none;border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
 .sade .sTus svg{width:22px;height:22px}
 .sade .sCik{background:none;border:0;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--soluk);padding:8px 20px}
@@ -552,7 +552,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.20";
+const SURUM="10.21";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1179,7 +1179,10 @@ function ufukSahne(){
 // Dokun: açı değiştir. Sürükle: deliğin çevresinde dön (Odak'ta yukarı-aşağı da)
 function ufukDokunma(alan,serbest){
   let x=0,y=0,yol=0,bas=false;
-  alan.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;bas=true;x=e.clientX;y=e.clientY;yol=0;if(uf)uf.hiz=0});
+  alan.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;
+    // odak modunda yalnızca kara deliğin üstü tepki verir (ana ekrandaki gibi)
+    if(serbest){const h=alan.clientHeight,g=document.documentElement.clientWidth,b=Math.min(g,h*.6,520);if(((e.clientX-g/2)/(b*.5))**2+((e.clientY-h*.36)/(b*.33))**2>1)return}
+    bas=true;x=e.clientX;y=e.clientY;yol=0;if(uf)uf.hiz=0});
   alan.addEventListener('pointermove',e=>{if(!bas||!uf)return;const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;yol+=Math.abs(dx)+Math.abs(dy);
     uf.elle=performance.now();uf.AZ+=dx*.012;uf.TS+=dx*.004;uf.hiz=dx*.012;if(serbest){uf.egim=Math.max(-.6,Math.min(1.3,uf.egim+dy*.006));uf.dokun=performance.now()}});
   alan.addEventListener('pointercancel',()=>{bas=false});
@@ -1391,13 +1394,13 @@ function masaSaati(){
 }
 function sadeMod(){
   if($('sade'))return;
-  const uyandir=()=>{const k=$('sade');if(!k)return;k.classList.remove('sakin');clearTimeout(sadeZaman);sadeZaman=setTimeout(()=>k.classList.add('sakin'),4000)};
+  const uyandir=()=>{const k=$('sade');if(!k)return;k._ilk=k.classList.contains('sakin');k.classList.remove('sakin');clearTimeout(sadeZaman);sadeZaman=setTimeout(()=>k.classList.add('sakin'),4000)};
   const kutu=el('div',{id:'sade',className:'sade',onpointerdown:uyandir},
     el('div',{className:'sDers',id:'sDers'}),
     el('div',{},el('div',{className:'sSure',id:'sSure'}),el('div',{className:'sCizgi'},el('i',{id:'sDolu'})),el('div',{className:'sAlt',id:'sAlt'})),
     el('div',{className:'sKont'},
-      el('button',{className:'sTus',id:'sTus',onclick:()=>{baslatDurdur();sadeTazele()}}),
-      el('button',{className:'sCik',textContent:'Çıkış',onclick:()=>{kutu.remove();ciz()}})));
+      el('button',{className:'sTus',id:'sTus',onclick:()=>{if(kutu._ilk){kutu._ilk=false;return}baslatDurdur();sadeTazele()}}),
+      el('button',{className:'sCik',textContent:'Çıkış',onclick:()=>{if(kutu._ilk){kutu._ilk=false;return}kutu.remove();ciz()}})));
   document.body.append(kutu);
   if(ayar().tasarim==='ufuk'&&uf&&uf.m){kutu.prepend(uf.cv);ufukDokunma(kutu,true);uf.dal=performance.now();if(!uf.dongu)uf.dongu=requestAnimationFrame(ufukDongu)}
   sadeTazele();uyandir();
@@ -1620,7 +1623,7 @@ window.geriTusu=()=>{
   const liste=document.querySelector('.dersSayfa');if(liste){liste.close();liste.remove();return true}
   const uyari=document.querySelector('.bayrak');if(uyari){uyari.remove();return true}
   const masa=$('masa');if(masa){masa._ilk=false;masa.querySelector('.mCik').click();return true}
-  const sade=$('sade');if(sade){sade.querySelector('.sCik').click();return true}
+  const sade=$('sade');if(sade){sade._ilk=false;sade.querySelector('.sCik').click();return true}
   if(sayfa!=='sayac'){git('sayac');return true}
   return false;
 };
