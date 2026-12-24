@@ -543,7 +543,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="9.0";
+const SURUM="9.1";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1159,6 +1159,11 @@ function ufukMotor(){
 // Bakış açıları: ekrana dokununca sırayla değişir
 const UFUK_ACI=[{ad:'Ufuk',E:.125,RL:.2,k:.36},{ad:'Yörünge',E:.42,RL:.12,k:.43},{ad:'Kutup',E:1.3,RL:0,k:.55}];
 let uf=null;
+// Kronometrede her 25 dakikada yeni bir kuasar: kaçıncısı, bu turun ne kadarı doldu, patlama sürüyor mu
+function ufukEvre(g,h){
+  const T=h||1500,n=h?+(g>=h):Math.floor(g/T),patla=n>0&&(h>0||g-n*T<90);
+  return {T,n,patla,oran:patla?1:(g-n*T)/T};
+}
 function ufukSahne(){
   if(uf)return uf;
   let aci=0;try{aci=(+localStorage.getItem('ufukAci')||0)%UFUK_ACI.length}catch{}
@@ -1192,7 +1197,7 @@ function ufukDongu(z){
   const sade=k.cv.parentNode.id==='sade',kutu=sade?null:k.cv.parentNode;
   if(!sade&&!kutu.offsetParent)return;
   const dt=Math.min(fark,100)/1000,simdi=performance.now(),yum=h=>1-Math.exp(-dt*h);
-  const g=v.g+(run?(simdi-v.t)/1000:0),T=v.h||1500,p=Math.min(1,g/T),tam=p>=1&&!v.mola,a=UFUK_ACI[k.aci];
+  const g=v.g+(run?(simdi-v.t)/1000:0),e=ufukEvre(g,v.h),tam=e.patla&&!v.mola,p=Math.max(0,Math.min(1,e.oran)),a=UFUK_ACI[k.aci];
   const G=document.documentElement.clientWidth,Y=sade?k.cv.parentNode.clientHeight:Math.max(innerHeight,parseInt(document.documentElement.style.getPropertyValue('--tamH'))||0);
   let merkez=Y*.36,boy=Math.min(G,Y*.6,520);
   if(!sade){const r=kutu.getBoundingClientRect(),ust=r.top+scrollY;
@@ -1206,7 +1211,7 @@ function ufukDongu(z){
   k.T+=dt*k.hz;k.TS+=dt*.006*k.hz;
   k.I+=((tam?1.3:run?.95+.25*p:g?.68:.76)-k.I)*yum(1.8);
   k.RO+=((tam?11:9.2+1.3*p)-k.RO)*yum(1);
-  k.J+=((tam?1:0)-k.J)*yum(1.1);
+  k.J+=((tam?1:e.n&&!v.mola?.22:0)-k.J)*yum(1.1);
   k.M+=((v.mola?1:0)-k.M)*yum(2);
   k.FL*=Math.exp(-dt*1.6);k.F=Math.max(0,k.F-dt/1.5);if(k.IG<2)k.IG+=dt*.75;
   k.AZ+=k.hiz*(fark/33)*.5;k.hiz*=Math.exp(-dt*3);
@@ -1223,7 +1228,7 @@ function ufukDongu(z){
     if(s>=1){k.yildiz=0;k.FL=Math.max(k.FL,.75)}
     else Y2=[-2+s*s*11+s*4,10-7.3*s*s,Math.min(1,s*6)*(1+s),1.1]}
   k.m.boya({cx:W/2,cy:H-merkez*oran,Z:k.k*(1+1.5*dalis)/(boy*oran/2),E:Math.max(.05,Math.min(1.45,k.E+k.egim+.55*dalis)),RL:k.RL+Math.sin(simdi*.00011)*.012,
-    T:k.T,TS:k.TS,AZ:k.AZ,I:k.I,IG,RO:k.RO,J:k.J,M:k.M,FL:k.FL,F:k.F,PR:tam?1:p,Y1,Y2,SOL:[.012,.012,sade?.02:.14,.012]});
+    T:k.T,TS:k.TS,AZ:k.AZ,I:k.I,IG,RO:k.RO,J:k.J,M:k.M,FL:k.FL,F:k.F,PR:p,Y1,Y2,SOL:[.012,.012,sade?.02:.14,.012]});
 }
 function sayacUfuk(){
   const d=durum(),basladi=d.bas||d.birikmis;
@@ -1240,18 +1245,19 @@ function sayacUfuk(){
   if(!k.dongu)k.dongu=requestAnimationFrame(ufukDongu);
 }
 function ufukYazi(g,h){
-  const k=uf,d=durum(),run=!!d.bas,T=h||1500,p=g/T;if(!k)return;
+  const k=uf,d=durum(),run=!!d.bas,{T,n,patla,oran:p}=ufukEvre(g,h);if(!k)return;
   const o=k.v,simdi=performance.now();
   if(o){
     if(run&&!o.run){k.F=1;k.IG=0;k.FL=.5}
     if(!run&&!g&&o.g>1){k.F=1;k.FL=1}
-    if(run&&p>=1&&o.g/T<1&&!d.mola){k.F=1;k.FL=1.4}
-    if(run&&(d.turlar.length>o.tur||(o.run&&Math.floor(g/300)>Math.floor(o.g/300))))k.yildiz=simdi;
+    const yeni=run&&n>ufukEvre(o.g,h).n;
+    if(yeni&&!d.mola){k.F=1;k.FL=1.4}
+    if(run&&(d.turlar.length>o.tur||(!yeni&&o.run&&Math.floor(g/300)>Math.floor(o.g/300))))k.yildiz=simdi;
   }
   k.v={g,h,run,mola:d.mola,tur:d.turlar.length,t:simdi};
   const [a,sl]=sureParca(g,h);$('sure').textContent=a;$('salise').textContent=sl?'.'+sl:'';
-  const ev=d.mola?'Mola':p>=1?'✦ Kuasar ✦':!g?'Sessizlik':!run?'Zaman durdu':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku';
-  const kal=d.mola?'':p>=1?'Işık artık evrende':'Kuasara '+Math.ceil((T-g)/60)+' dk';
+  const ev=d.mola?'Mola':patla?'✦ Kuasar'+(n>1?' ×'+n:'')+' ✦':!g?'Sessizlik':!run?'Zaman durdu':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku';
+  const kal=d.mola?'':patla?'Işık artık evrende':(n?'✦ ×'+n+' · ':'')+'Kuasara '+Math.max(1,Math.ceil(T*(1-p)/60))+' dk';
   if($('tEvre').textContent!==ev)$('tEvre').textContent=ev;
   if($('tKalan').textContent!==kal)$('tKalan').textContent=kal;
 }
@@ -1467,7 +1473,7 @@ function istatistik(){
 
   const sutunlar=hafta.map(([t,sn])=>{const c=el("i");c.style.height=sn?Math.max(5,sn/enCok*100)+"%":"0";
     return el("div",{className:gun(t)===gun()?"bugun":"",title:kisa(sn)},el("div",{className:"yol"},c),
-      el("span",{textContent:t.toLocaleDateString("tr-TR",{weekday:"short"})}),el("small",{className:"deger",textContent:sn>=3600?(sn/3600).toFixed(1).replace(".0","")+" sa":sn>=60?Math.floor(sn/60)+" dk":sn?sn+" sn":"–"}))});
+      el("span",{textContent:t.toLocaleDateString("tr-TR",{weekday:"short"})}),el("small",{className:"deger",textContent:sn>=3600?(sn/3600).toFixed(1).replace(".0","").replace(".",",")+" sa":sn>=60?Math.floor(sn/60)+" dk":sn?sn+" sn":"–"}))});
   const cizgi=el("div",{className:"hedefCizgi"});cizgi.style.bottom=(hedef/enCok*100)+"%";
   const ilkGun=k.length?gun(Math.min(...k.map(x=>x.zaman))):gun();
   const ok=(yazi,etiket,kapali,adim)=>el("button",{className:"hOk",textContent:yazi,ariaLabel:etiket,disabled:kapali,onclick:()=>{haftaGeri+=adim;ciz()}});
@@ -1578,6 +1584,7 @@ function oturumDuzenle(x){
 // Telefonun geri tuşu (APK): önce açık pencereyi kapatır, sonra Sayaç sayfasına döner
 window.geriTusu=()=>{
   if($('soru').open){$('hayir').click();return true}
+  if($('yedekD').open){$('yedekIptal').click();return true}
   const liste=document.querySelector('.dersSayfa');if(liste){liste.close();liste.remove();return true}
   const uyari=document.querySelector('.bayrak');if(uyari){uyari.remove();return true}
   const masa=$('masa');if(masa){masa._ilk=false;masa.querySelector('.mCik').click();return true}
