@@ -543,7 +543,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="9.1";
+const SURUM="9.2";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -987,7 +987,9 @@ float toz=n(vec2(q.x*4.,q.y*38.+w2*3.),4.)*.7+n(vec2(q.x*11.,q.y*90.),11.)*.3;
 o=vec4(yog,obek,tel,toz);}`;
 const UFUK_SAHNE=`in vec2 v;out vec4 o;
 uniform sampler2D U,DL,GZ;
-uniform vec2 C;uniform float Z,E,RL,T,TS,AZ,I,IG,RO,J,M,FL,F,PR;uniform vec4 Y1,Y2;
+uniform vec2 C;uniform float Z,E,RL,T,TS,AZ,I,IG,RO,J,M,FL,F,PR;uniform vec4 Y1,Y2,K1,K2;
+// yazıların arkasında jet yumuşakça kısılır
+float ortu(vec4 k){vec2 d=(gl_FragCoord.xy-k.xy)/k.zw;d*=d;return exp(-dot(d,d));}
 const float PI=3.14159265,TAU=6.2831853,K=22.52,BC=2.598076,AMAX=6.,RIN=2.6,RTX=12.,RC=.11613;
 vec3 pal(float t){vec3 c=mix(vec3(.2,.02,.003),vec3(.8,.19,.018),smoothstep(.12,.44,t));
 c=mix(c,vec3(1.,.52,.14),smoothstep(.4,.68,t));c=mix(c,vec3(1.,.76,.44),smoothstep(.66,.95,t));
@@ -1071,7 +1073,7 @@ col+=gec*arka;
 if(J>.002){float y=p.y/max(ce,.25),ay=abs(y),en=.0035+ay*.042,x=p.x+sin(ay*14.-T*2.2)*.0035*ay*4.;
 float dugum=.55+.45*textureLod(GZ,vec2(ay*1.6-T*.22+step(y,0.)*.5,.3+x*1.8),0.).g;
 float jet=(exp(-x*x/(en*en*.16))*1.3+exp(-x*x/(en*en*2.2))*.45)*exp(-ay*3.)*smoothstep(.015,.14,ay)*dugum*dugum*2.6*J;
-vec3 jc=mix(vec3(.3,.5,1.),vec3(.85,.92,1.),exp(-ay*9.))*jet;
+vec3 jc=mix(vec3(.3,.5,1.),vec3(.85,.92,1.),exp(-ay*9.))*jet*(1.-.74*max(ortu(K1),ortu(K2)));
 col+=y>0.?jc:jc*.55*gec;}
 // şok dalgası
 if(F>0.){float h=(rho-(1.-F)*.75)*(20.+30.*(1.-F));col+=mix(vec3(1.,.74,.42),vec3(.6,.74,1.),J)*F*F*exp(-h*h)*(.35+col*1.4);}
@@ -1143,7 +1145,7 @@ function ufukMotor(){
     let u=pS.u;gl.useProgram(pS.p);bagla(0,tU);bagla(1,tD);bagla(2,gaz);
     gl.uniform2f(u.C,P.cx,P.cy);
     for(const a of ['Z','E','RL','T','TS','AZ','I','IG','RO','J','M','FL','F','PR'])gl.uniform1f(u[a],P[a]);
-    gl.uniform4fv(u.Y1,P.Y1);gl.uniform4fv(u.Y2,P.Y2);
+    gl.uniform4fv(u.K1,P.K1);gl.uniform4fv(u.K2,P.K2);gl.uniform4fv(u.Y1,P.Y1);gl.uniform4fv(u.Y2,P.Y2);
     ciz(sahne);
     // parıltı: küçülterek bulanıklaştır, sonra toplayarak büyüt
     gl.useProgram(pAlt.p);let kaynak=sahne;
@@ -1227,7 +1229,11 @@ function ufukDongu(z){
   if(k.yildiz){const s=(simdi-k.yildiz)/5200;
     if(s>=1){k.yildiz=0;k.FL=Math.max(k.FL,.75)}
     else Y2=[-2+s*s*11+s*4,10-7.3*s*s,Math.min(1,s*6)*(1+s),1.1]}
-  k.m.boya({cx:W/2,cy:H-merkez*oran,Z:k.k*(1+1.5*dalis)/(boy*oran/2),E:Math.max(.05,Math.min(1.45,k.E+k.egim+.55*dalis)),RL:k.RL+Math.sin(simdi*.00011)*.012,
+  // ders adı ve sürenin kapladığı alan
+  const kok=sade?k.cv.parentNode:$('ekran'),kv=k.cv.getBoundingClientRect();
+  const alan=(sec,en)=>{const r=kok.querySelector(sec)?.getBoundingClientRect();
+    return r&&r.height?[(r.left+r.width/2-kv.left)*oran,H-(r.top+r.height/2-kv.top)*oran,en*oran,(r.height/2+12)*oran]:[-1e4,-1e4,1,1]};
+  k.m.boya({K1:alan(sade?'.sDers':'.dersKart',110),K2:alan(sade?'.sSure':'.tSaat',170),cx:W/2,cy:H-merkez*oran,Z:k.k*(1+1.5*dalis)/(boy*oran/2),E:Math.max(.05,Math.min(1.45,k.E+k.egim+.55*dalis)),RL:k.RL+Math.sin(simdi*.00011)*.012,
     T:k.T,TS:k.TS,AZ:k.AZ,I:k.I,IG,RO:k.RO,J:k.J,M:k.M,FL:k.FL,F:k.F,PR:p,Y1,Y2,SOL:[.012,.012,sade?.02:.14,.012]});
 }
 function sayacUfuk(){
