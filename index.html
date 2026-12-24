@@ -598,7 +598,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.14";
+const SURUM="10.15";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -661,7 +661,7 @@ function baslatDurdur(){
   const d=durum();
   sesHazirla();
   if(d.bas){d.birikmis+=Date.now()-d.bas;d.bas=0;uyanik(false)}
-  else{d.bas=Date.now();d.ilk||=d.bas;uyanik(true);}
+  else{d.bas=Date.now();d.ilk||=d.bas;d.onay=d.bas;uyanik(true);}
   koy("durum",d);ciz();
 }
 function sifirla(d,degisim={}){
@@ -687,7 +687,26 @@ function gunSonuKontrol(){
   sifirla(d,{mola:false});
   if(!mola&&sn>=1)bildir("Gün bitti: "+ders+" oturumu otomatik bitirildi ("+kisa(Math.round(sn))+")");
   return true}
+// Unutulan kronometre: 3 saat kesintisiz çalışınca sorulur. Cevap gelmeden süreye dokunulmaz, gün sonu işlemi de bekler.
+const UNUT_MS=3*36e5;
+const unutuldu=d=>d.mod==="krono"&&!!d.bas&&Date.now()-(d.onay||d.bas)>=UNUT_MS;
+function unutSor(){
+  if($('unut'))return;
+  navigator.vibrate?.([300,150,300]);
+  const kapat=()=>$('unut')?.remove();
+  const devam=()=>{const d=durum();if(d.bas){d.onay=Date.now();koy('durum',d)}kapat()};
+  const durdur=()=>{const d=durum();
+    if(unutuldu(d)){d.birikmis+=Math.max(0,(d.onay||d.bas)+UNUT_MS-d.bas);d.bas=0;koy('durum',d);uyanik(false);ciz()}
+    kapat()};
+  document.body.append(el('div',{id:'unut',className:'bayrak uyari',role:'alertdialog',style:'z-index:50'},
+    el('small',{textContent:'3 saati geçti'}),
+    el('span',{textContent:'Hâlâ çalışıyor musun?'}),
+    el('button',{textContent:'Evet, devam et',onclick:devam}),
+    el('button',{textContent:'Hayır, 3 saatte durdur',onclick:durdur})));
+}
 function kontrol(){
+  if(unutuldu(durum())){unutSor();return}
+  $('unut')?.remove();
   if(gunSonuKontrol())return;
   const d=durum(),h=hedefSn(d);
   if(!d.bas||!h||gecen(d)<h)return;
@@ -810,7 +829,7 @@ function sinavKarti(){
 }
 // Günlük hedef ilk kez dolunca damalı bayrak (günde bir kez)
 function bayrakBak(){
-  if(al('bayrak','')===gun())return;
+  if(al('bayrak','')===gun()||unutuldu(durum()))return;
   const d=durum(),bugun=gunSure(gun())+(d.mola?0:gecen(d));
   if(bugun<ayar().hedef*60)return;
   koy('bayrak',gun());navigator.vibrate?.([200,100,200,100,400]);
