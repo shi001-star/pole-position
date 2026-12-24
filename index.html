@@ -394,15 +394,25 @@ box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 -3px 0 var(--vurgu),0 10p
 .turSatir.hizli1{border-left-color:#b56bff;background:linear-gradient(90deg,rgba(181,107,255,.18),transparent 70%)}
 .turSatir.hizli1 i{background:#b56bff;color:#fff}
 .turSatir.hizli1>span{font-size:10px;font-weight:800;letter-spacing:.14em;color:#c995ff}
-/* Sade tur listesi; yarış görünümü yalnızca Gece Yarışı'nda */
-#ekran:not(:has(.pist)) .turKart{border:0;border-block:1px solid var(--cizgi);border-radius:0;background:none;box-shadow:none}
-#ekran:not(:has(.pist)) .turBas{padding:14px 4px;font-weight:500;border-bottom:1px solid var(--cizgi)}
-#ekran:not(:has(.pist)) .turSatir{padding:13px 4px;border-left:0;background:none}
-#ekran:not(:has(.pist)) .turSatir i{background:none;font-style:normal;font-weight:300;color:var(--soluk)}
-#ekran:not(:has(.pist)) .turSatir b{font-style:normal;font-weight:200;font-size:25px;letter-spacing:.02em}
-#ekran:not(:has(.pist)) .turSatir.hizli1 i{background:none;color:var(--vurgu2)}
-#ekran:not(:has(.pist)) .turSatir.hizli1 b{color:var(--vurgu2)}
-#ekran:not(:has(.pist)) .turSatir.hizli1>span{color:var(--vurgu2);font-weight:600}
+/* Tur listesi (Gece Yarışı kendi görünümünü korur) */
+.tlKart{margin:18px 0 4px}
+.tlOzet{display:grid;grid-template-columns:repeat(3,1fr);padding:14px 0;border-radius:20px;text-align:center;border:1px solid var(--cizgi);background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.012))}
+.tlOzet>div+div{border-left:1px solid var(--cizgi)}
+.tlOzet span{display:block;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--soluk)}
+.tlOzet b{display:block;margin-top:6px;font-weight:300;font-size:20px;font-variant-numeric:tabular-nums}
+.tlOzet>div:first-child b{color:var(--vurgu2)}
+.tlListe{margin-top:6px}
+.tlSatir{display:grid;grid-template-columns:32px 1fr auto;grid-template-areas:"no sure fark" "no cubuk top";align-items:center;column-gap:14px;row-gap:9px;padding:14px 4px}
+.tlSatir+.tlSatir{border-top:1px solid var(--cizgi)}
+.tlSatir>i{grid-area:no;width:32px;height:32px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--cizgi);font-style:normal;font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
+.tlSatir>b{grid-area:sure;font-weight:200;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.tlSatir>span{grid-area:fark;justify-self:end;font-size:13px;color:var(--soluk);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tlSatir>div{grid-area:cubuk;height:2px;border-radius:2px;background:rgba(255,255,255,.07)}
+.tlSatir>div>em{display:block;height:2px;border-radius:2px;background:rgba(255,255,255,.3)}
+.tlSatir>small{grid-area:top;justify-self:end;font-size:11px;line-height:1;color:var(--soluk);opacity:.75;font-variant-numeric:tabular-nums}
+.tlSatir.tlEn>i{border-color:var(--vurgu);color:var(--vurgu2);box-shadow:0 0 12px -3px var(--vurgu)}
+.tlSatir.tlEn>b,.tlSatir.tlEn>span{color:var(--vurgu2)}
+.tlSatir.tlEn>div>em{background:linear-gradient(90deg,var(--vurgu),var(--vurgu2));box-shadow:0 0 8px color-mix(in srgb,var(--vurgu) 70%,transparent)}
 .dersKapsa{display:flex;justify-content:center;margin:12px 0 2px;border-bottom:1px solid var(--cizgi)}
 .dersKart{width:auto;max-width:100%;display:grid;justify-items:center;gap:4px;margin:0;padding:13px 16px;border:0;border-radius:0;background:none}
 .dersKart:active{transform:none;opacity:.7}
@@ -543,7 +553,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="9.4";
+const SURUM="9.5";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -761,6 +771,16 @@ function turKarti(d){
   if(!d.turlar.length)return null;
   const sureler=d.turlar.map((t,i)=>t-(d.turlar[i-1]||0)),eniyi=Math.min(...sureler),kiyas=sureler.length>1;
   const bicim=s=>{const x=Math.floor(s*10),sn=Math.floor(x/10);return (sn>=3600?Math.floor(sn/3600)+':':'')+iki(Math.floor(sn/60)%60)+':'+iki(sn%60)+'.'+x%10};
+  if(ayar().tasarim!=='yaris'){
+    const encok=Math.max(...sureler),ort=sureler.reduce((t,x)=>t+x,0)/sureler.length;
+    const fark=s=>s<60?'+'+s.toFixed(1).replace('.',',')+' sn':'+'+Math.floor(s/60)+':'+iki(Math.floor(s%60));
+    const hucre=(e,v)=>el('div',{},el('span',{textContent:e}),el('b',{textContent:v}));
+    return el('div',{className:'tlKart'},
+      el('div',{className:'tlOzet'},hucre('En hızlı',bicim(eniyi)),hucre('Ortalama',bicim(ort)),hucre('Tur',sureler.length)),
+      el('div',{className:'tlListe'},...sureler.map((sn,i)=>{const hizli=kiyas&&sn===eniyi,cubuk=el('em');cubuk.style.width=Math.max(3,sn/encok*100)+'%';
+        return el('div',{className:'tlSatir'+(hizli?' tlEn':'')},el('i',{textContent:i+1}),el('b',{textContent:bicim(sn)}),
+          el('span',{textContent:!kiyas?'':hizli?'En hızlı':fark(sn-eniyi)}),el('div',{},cubuk),el('small',{textContent:bicim(d.turlar[i])}))}).reverse()));
+  }
   const satirlar=sureler.map((sn,i)=>{const hizli=kiyas&&sn===eniyi;
     return el('div',{className:'turSatir'+(hizli?' hizli1':'')},el('i',{textContent:iki(i+1)}),
       el('div',{},el('b',{textContent:bicim(sn)}),el('small',{textContent:'toplam '+bicim(d.turlar[i])})),
