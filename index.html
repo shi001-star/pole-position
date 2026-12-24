@@ -356,20 +356,19 @@ body.g-gecmis .gunBas::after{content:'';width:44px;height:2px;border-radius:2px;
 @keyframes kAcil{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){body.g-dokunus .pop,body.g-acilis.acilis #ekran,body.g-acilis.acilis nav{animation:none}}
 
-.sKap{display:grid;gap:10px;margin:16px 0 4px}
-.sKart{position:relative;overflow:hidden;padding:16px 16px 14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--vurgu) 20%,transparent);background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--vurgu) 16%,transparent),transparent 60%),var(--kart)}
-.sAd{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--vurgu2);font-weight:700}
-.sGun{white-space:nowrap;font-size:46px;font-weight:200;line-height:1;margin:12px 0 4px;font-variant-numeric:tabular-nums}
-.sGun small{font-size:13px;margin-left:6px;letter-spacing:.18em;color:var(--soluk);text-transform:uppercase}
-.sSayim{display:flex;gap:12px;margin:8px 0 10px}
-.sSayim div{display:flex;flex-direction:column;align-items:center}
-.sSayim b{font-size:22px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
-.sSayim small{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--soluk)}
+.sKap{position:relative;display:grid;margin:14px 0 4px;padding:18px 0 17px;border-radius:20px;border:1px solid var(--cizgi);background:radial-gradient(90% 70% at 50% 0%,color-mix(in srgb,var(--vurgu) 11%,transparent),transparent 70%),linear-gradient(170deg,rgba(255,255,255,.05),rgba(255,255,255,.012))}
+/* üst kenarda ince ışık çizgisi */
+.sKap::before{content:'';position:absolute;top:-1px;left:22%;right:22%;height:1px;background:linear-gradient(90deg,transparent,var(--vurgu2),transparent);opacity:.7}
+.sKart{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 8px;text-align:center}
+.sKart+.sKart::before{content:'';position:absolute;left:0;top:2px;bottom:2px;width:1px;background:linear-gradient(transparent,var(--cizgi) 25%,var(--cizgi) 75%,transparent)}
+.sAd{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:11px;letter-spacing:.4em;padding-left:.4em;text-transform:uppercase;color:var(--vurgu2);font-weight:600}
+.sGun{margin-top:12px;font:200 62px/1 ufukR,system-ui,sans-serif;font-variant-numeric:tabular-nums lining-nums;background:linear-gradient(180deg,#fff 25%,var(--vurgu2) 95%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sGunAd{margin-top:5px;font-size:9.5px;letter-spacing:.34em;padding-left:.34em;text-transform:uppercase;color:var(--soluk)}
+.sSayim{margin-top:13px;font:300 19px/1 ufukR,system-ui,sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums lining-nums;color:var(--yazi,#f4f1ea)}
+.sTarih{white-space:pre-line;margin-top:9px;font-size:11px;line-height:1.5}
 .sSag{display:flex;align-items:center;gap:8px;flex:none}
 .sSag input{width:122px;margin:0;padding:8px}
 .sZaman,.sTarih{font-size:12px;color:var(--soluk);font-variant-numeric:tabular-nums}
-.sYol{height:3px;border-radius:9px;background:var(--kart2);margin-top:12px;overflow:hidden}
-.sYol i{display:block;height:100%;background:linear-gradient(90deg,var(--vurgu2),var(--vurgu))}
 .bayrak{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;text-align:center;padding:24px;background:rgba(4,5,8,.93);animation:belir .35s}
 .bayrak .direk{display:flex;perspective:500px;margin-bottom:14px}
 .bayrak .direk i{width:20px;height:132px;background:conic-gradient(#f4f1ea 25%,#14151a 0 50%,#f4f1ea 0 75%,#14151a 0) 0 0/40px 44px;animation:dalga 1.1s ease-in-out infinite}
@@ -583,7 +582,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="9.6";
+const SURUM="9.7";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -767,6 +766,7 @@ function ustBaslik(){
         el("i",{textContent:t.toLocaleDateString("tr-TR",{month:"long"}),style:"font-style:normal"}))));
 }
 
+const saatBicim=(...z)=>z.map(iki).join(':');
 function sinavKarti(){
   if(!al('sinavTohum',0)){koy('sinavTohum',1);if(!al('sinav',[]).length)koy('sinav',[{ad:'TYT',tarih:'2027-06-19',saat:''},{ad:'AYT',tarih:'2027-06-20',saat:''}])}
   const simdi=Date.now();
@@ -776,12 +776,12 @@ function sinavKarti(){
   const kap=el('div',{className:'sKap gizle',style:'grid-template-columns:repeat('+sin.length+',1fr)'},...sin.map(x=>{
     const [g,sa,dk,sn]=parca(x.t-simdi);
     return el('div',{className:'sKart'},el('div',{className:'sAd',textContent:x.ad}),
-      el('div',{className:'sGun'},el('span',{textContent:g}),el('small',{textContent:'gün'})),
-      el('div',{className:'sSayim'},...[[sa,'saat'],[dk,'dk'],[sn,'sn']].map(([n,b])=>el('div',{},el('b',{textContent:iki(n)}),el('small',{textContent:b})))),
-      el('div',{className:'sTarih',textContent:new Date(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})+(x.saat?'\nSaat '+x.saat:''),style:'white-space:pre-line'}),
-      el('div',{className:'sYol'},el('i',{style:'width:'+Math.min(100,Math.max(2,(1-(x.t-simdi)/(365*864e5))*100))+'%'})))}));
+      el('div',{className:'sGun',textContent:g}),el('div',{className:'sGunAd',textContent:'gün'}),
+      el('div',{className:'sSayim',textContent:saatBicim(sa,dk,sn),title:'saat : dakika : saniye'}),
+      el('div',{className:'sTarih',textContent:new Date(x.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'})+(x.saat?'\n'+x.saat:'')}));
+  }));
   kap.querySelectorAll('.sKart').forEach((k,i)=>k.dataset.t=sin[i].t);
-  const iv=setInterval(()=>{if(!kap.isConnected){clearInterval(iv);return}kap.querySelectorAll('.sKart').forEach(k=>{const [g,...z]=parca(+k.dataset.t-Date.now());k.querySelector('.sGun span').textContent=g;k.querySelectorAll('.sSayim b').forEach((e,i)=>e.textContent=iki(z[i]))})},200);
+  const iv=setInterval(()=>{if(!kap.isConnected){clearInterval(iv);return}kap.querySelectorAll('.sKart').forEach(k=>{const [g,...z]=parca(+k.dataset.t-Date.now());k.querySelector('.sGun').textContent=g;k.querySelector('.sSayim').textContent=saatBicim(...z)})},200);
   return kap;
 }
 // Günlük hedef ilk kez dolunca damalı bayrak (günde bir kez)
