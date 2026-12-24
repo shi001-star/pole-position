@@ -553,7 +553,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.23";
+const SURUM="10.24";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1168,7 +1168,7 @@ function ufukMotor(hd){
     gl.disable(gl.BLEND);
     gl.useProgram(pSon.p);bagla(3,sahne.t);bagla(4,kat[0].t);bagla(5,izH.t);gl.uniform4fv(pSon.u.SOL,P.SOL);ciz(null);
   };
-  return {cv,gl,boyutla,boya,hd};
+  return {cv,gl,boyutla,boya,hd,dk:hd&&ayar().hd==='4k',enb:gl.getParameter(gl.MAX_TEXTURE_SIZE)};
 }
 // Bakış açıları: ekrana dokununca sırayla değişir
 const UFUK_ACI=[{ad:'Ufuk',E:.125,RL:.2,k:.36},{ad:'Yörünge',E:.42,RL:.12,k:.43},{ad:'Kutup',E:1.3,RL:0,k:.55}];
@@ -1227,9 +1227,9 @@ function ufukDongu(z){
     k.cv.style.cssText=`left:${-r.left}px;top:${-ust}px;width:${G}px;height:${Y}px`;
     merkez=ust+r.height/2+4;boy=Math.min(G,Math.max(r.height*1.45,345),520);}
   else k.cv.style.cssText=`width:${G}px;height:${Y}px`;
-  const oran=hd?Math.min((devicePixelRatio||1)*1.35,3.8):Math.min(devicePixelRatio||1,2.75)*k.kalite,W=Math.round(G*oran),H=Math.round(Y*oran);
+  const oran=k.m.dk?Math.min(Math.sqrt(3840*2160/(G*Y)),k.m.enb/Math.max(G,Y)):hd?Math.min((devicePixelRatio||1)*1.35,3.8):Math.min(devicePixelRatio||1,2.75)*k.kalite,W=Math.round(G*oran),H=Math.round(Y*oran);
   k.m.boyutla(W,H);
-  if(hd){k.say=(k.say||0)+1;if(!k.olcum)k.olcum=z;else if(z-k.olcum>1000){const e=(sade?k.cv.parentNode:$('ekran')).querySelector('.uKare');if(e)e.textContent='HD · '+Math.round(k.say*1000/(z-k.olcum))+' kare/sn';k.say=0;k.olcum=z}}
+  if(hd){k.say=(k.say||0)+1;if(!k.olcum)k.olcum=z;else if(z-k.olcum>1000){const e=(sade?k.cv.parentNode:$('ekran')).querySelector('.uKare');if(e)e.textContent=(k.m.dk?'4K':'HD')+' · '+k.cv.width+'×'+k.cv.height+' · '+Math.round(k.say*1000/(z-k.olcum))+' kare/sn';k.say=0;k.olcum=z}}
   // durum geçişleri yumuşaktır; duraklayınca zaman neredeyse durur
   k.hz+=((run?1:g?.12:.35)-k.hz)*yum(1.6);
   k.T+=dt*k.hz;k.TS+=dt*.006*k.hz;
@@ -1714,7 +1714,7 @@ function ayarlar(){
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
     bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici dort'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim==='ufuk'?'ufuk':'kadran')===k?'secili':''))),
-      a.tasarim==='ufuk'?el('div',{className:'secici',style:'margin-top:8px'},...[[false,'Normal'],[true,'Ultra HD (deneme)']].map(([v,t])=>dugme(t,()=>{if(!!a.hd===v)return;const y=ayar();y.hd=v;koy('ayar',y);koy('hdDeneme',0);location.reload()},!!a.hd===v?'secili':''))):''),
+      a.tasarim==='ufuk'?el('div',{className:'secici uc',style:'margin-top:8px'},...[[false,'Normal'],[true,'Ultra HD'],['4k','4K']].map(([v,t])=>dugme(t,()=>{if((a.hd||false)===v)return;const y=ayar();y.hd=v;koy('ayar',y);koy('hdDeneme',0);location.reload()},(a.hd||false)===v?'secili':''))):''),
     bolum("Renk teması",secili,temalar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
