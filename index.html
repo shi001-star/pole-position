@@ -576,7 +576,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.3";
+const SURUM="10.4";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -682,7 +682,7 @@ function haftaGunleri(geri){
   const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-(t.getDay()+6)%7-7*geri);
   return Array.from({length:7},(_,i)=>{const g=new Date(t);g.setDate(g.getDate()+i);return g});
 }
-function git(s){haftaGeri=0;stGeri=0;stGun=0;stGir=true;gecmisGun="";sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz()}
+function git(s){haftaGeri=0;stGeri=0;stGun=0;stIsi=0;stGir=true;gecmisGun="";sayfa=s;document.body.classList.remove("odak");scrollTo(0,0);ciz()}
 // ad, vurgu, açık ton, düğme yazısı, zemin ışığı, zemin
 const TEMALAR=[
   ["Ferrari","#d91e18","#ef3b30","#ffffff","#1f0f10","#08080a","#08080a"],
@@ -1434,7 +1434,7 @@ function sureYaz(sn,sinif){
   const dk=Math.floor(sn/60),p=sn>0&&sn<60?[[Math.floor(sn),"sn"]]:dk<60?[[dk,"dk"]]:[[Math.floor(dk/60),"sa"],[dk%60,"dk"]];
   return el("div",{className:sinif},...p.flatMap(([n,b])=>[el("span",{textContent:n}),el("small",{textContent:b})]));
 }
-let stGeri=0,stGun=0,stGir=true,stAcik=false;
+let stGeri=0,stGun=0,stIsi=0,stGir=true,stAcik=false;
 const stKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*100+d.getDate()};
 const stOnce=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-n);return t};
 const stTarih=(t,o={day:'numeric',month:'long'})=>new Date(t).toLocaleDateString('tr-TR',o);
@@ -1477,9 +1477,6 @@ function istatistik(){
       el('span',{className:'ad'},el('span',{textContent:stTarih(t,{weekday:'short'})}),el('b',{textContent:t.getDate()})));
   }));
   const ok=(y,et,kapali,adim)=>el('button',{className:'stOk',textContent:y,ariaLabel:et,disabled:kapali,onclick:()=>{stGeri+=adim;stGun=0;ciz()}});
-  kok.append(kutu('',el('div',{className:'stNav'},ok('‹','Önceki hafta',stKey(gunler[0])<=stKey(ilk),1),
-    el('b',{textContent:stGeri?stTarih(gunler[0])+' – '+stTarih(gunler[6]):'Bu hafta'}),ok('›','Sonraki hafta',!stGeri,-1)),serit));
-
   // --- seçili gün: hangi dersten ne kadar
   const s=al_(secili),dunK=stKey(stOnce(1));
   const gunAdi=sk===bugunK?'Bugün':sk===dunK?'Dün':stTarih(secili,{weekday:'long'});
@@ -1488,19 +1485,25 @@ function istatistik(){
     el('span',{className:'stNot',textContent:s>=hedef?'Günlük hedef tamam.':sk===bugunK?'Hedefe '+stSure(hedef-s)+' kaldı':s?'':'Bu gün çalışma yok.'}),
     ...dersSatirlari(G.get(sk)?.d||{})));
 
+  kok.append(kutu('',el('div',{className:'stNav'},ok('‹','Önceki hafta',stKey(gunler[0])<=stKey(ilk),1),
+    el('b',{textContent:stGeri?stTarih(gunler[0])+' – '+stTarih(gunler[6]):'Bu hafta'}),ok('›','Sonraki hafta',!stGeri,-1)),serit));
+
   // --- ayrıntılar: dokununca açılır
   const fazla=el('div',{className:'stFazla',hidden:!stAcik});
   const ac=el('button',{type:'button',className:'stAc',onclick:()=>{stAcik=!stAcik;fazla.hidden=!stAcik;ac.setAttribute('aria-expanded',stAcik)}},el('span',{textContent:'Ayrıntılar'}),el('i',{textContent:'›'}));
   ac.setAttribute('aria-expanded',stAcik);
   if(tumu)fazla.append(kutu('',bas('Tüm zamanlar',stSure(tumu)),...dersSatirlari(dersTum)));
 
+  const isiAyrinti=el('div',{});
+  const isiGoster=a=>{
+    stIsi=a;const t=new Date(Math.floor(a/1e4),Math.floor(a/100)%100-1,a%100,12),g=G.get(a);
+    isiAyrinti.replaceChildren(el('p',{textContent:stTarih(t,{day:'numeric',month:'long',weekday:'long'})+' · '+(g?stSure(g.t):'çalışma yok')}),...dersSatirlari(g?.d||{}));
+    isi.querySelectorAll('i').forEach(i=>i.classList.toggle('sec',+i.dataset.g===a));
+  };
   const isi=el('div',{className:'stIsi'},...Array.from({length:18},(_,h)=>haftaGunleri(17-h)).flat().map(t=>{
-    const a=stKey(t),r=al_(t)/hedef;return el('i',{className:(a>bugunK?'yok':'s'+(r>=1?4:r>=.6?3:r>=.25?2:r>0?1:0))+(a===sk?' sec':''),title:stTarih(t),onclick:()=>{
-      if(a>bugunK)return;
-      // o günün haftasına gidip günü seç
-      const pzt=x=>{const y=new Date(x);y.setHours(12,0,0,0);y.setDate(y.getDate()-(y.getDay()+6)%7);return y};
-      stGeri=Math.round((pzt(Date.now())-pzt(t))/6048e5);stGun=a;ciz();scrollTo(0,0)}})}));
-  fazla.append(kutu('',bas('Süreklilik','seri '+seri+' gün'),isi,el('div',{className:'stLejant'},el('span',{textContent:'Az'}),...[0,1,2,3,4].map(n=>el('i',{className:'s'+n})),el('span',{textContent:'Hedef'}))));
+    const a=stKey(t),r=al_(t)/hedef,e=el('i',{className:a>bugunK?'yok':'s'+(r>=1?4:r>=.6?3:r>=.25?2:r>0?1:0),title:stTarih(t),onclick:()=>{if(a<=bugunK)isiGoster(a)}});e.dataset.g=a;return e}));
+  if(stIsi)isiGoster(stIsi);
+  fazla.append(kutu('',bas('Süreklilik','seri '+seri+' gün'),isi,el('div',{className:'stLejant'},el('span',{textContent:'Az'}),...[0,1,2,3,4].map(n=>el('i',{className:'s'+n})),el('span',{textContent:'Hedef'})),isiAyrinti));
 
   const iv=['Sabah','Öğle','Akşam','Gece'],en=saat.indexOf(Math.max(...saat));
   let rekor=null;G.forEach(g=>{if(!rekor||g.t>rekor.t)rekor=g});
@@ -1512,14 +1515,6 @@ function istatistik(){
     satirS('Ortalama oturum',k.length?stSure(tumu/k.length):'–',k.length+' oturum'),
     satirS('En çok beklettiğin',ihmal?ihmal[0]:'–',!ihmal?'':ihmal[1]>=1e9?'henüz hiç çalışılmadı':ihmal[1]?ihmal[1]+' gündür bekliyor':'hepsi güncel')));
 
-  const sinav=al('sinav',[]).map(x=>({ad:x.ad,t:new Date(x.tarih+'T'+(x.saat||'00:00')).getTime()})).filter(x=>x.t>Date.now()).sort((a,b)=>a.t-b.t)[0];
-  if(sinav){
-    // ilk gün geçmiş olmadığı için bugünkü süre esas alınır
-    const gunSay=Math.ceil((sinav.t-Date.now())/864e5),ilkGun=stKey(ilk)===bugunK,n_=Math.min(14,Math.max(1,Math.round((stOnce(0)-new Date(ilk).setHours(12,0,0,0))/864e5)));
-    let son=0;for(let n=1;n<=n_;n++)son+=al_(stOnce(n));const ort=ilkGun?bugun:son/n_;
-    fazla.append(kutu('',bas(sinav.ad+' temposu',gunSay+' gün kaldı'),el('b',{className:'stToplam',textContent:'≈ '+Math.round(ort*gunSay/3600)+' saat'}),
-      el('p',{textContent:`${ilkGun?'Bugünkü tempon':'Son '+n_+' günün ortalaması'} (${stSure(ort)}/gün) ile sınava kadar. Her gün 30 dk eklersen +${Math.round(gunSay/2)} saat.`})));
-  }
   kok.append(ac,fazla);
   ekle(el('div',{className:'marka'},el('b',{textContent:'İstatistik'}),el('span',{className:'soluk',textContent:stTarih(Date.now())})),kok);
 }
