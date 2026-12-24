@@ -208,9 +208,9 @@ input.dakika::-webkit-inner-spin-button{-webkit-appearance:none}
 /* Sayaç çalışırken sadece kronometre: menü ve ek kartlar gizlenir */
 html,body{overflow-x:clip;overscroll-behavior-y:none}
 #ekran{overflow-x:clip}
-body.odakli{padding-bottom:24px}
-body.odakli nav,body.odakli .sKap,body.odakli .kKomp{display:none}
-body.odakli #ekran{padding-bottom:24px}
+body.odakli nav,body.odakli .kKomp{display:none}
+/* kart silinmez, yerinde görünmez olur: sayfa boyu değişmeyince WebView eski görüntüsünü altta bırakmaz */
+body.odakli .sKap{visibility:hidden}
 .tut{position:relative;width:min(256px,66vw);aspect-ratio:1;margin:28px auto 14px}
 @keyframes tDon{to{transform:rotate(360deg)}}
 .tSaat{text-align:center}
@@ -576,7 +576,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.7";
+const SURUM="10.8";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -762,7 +762,6 @@ function ustBaslik(){
 
 const saatBicim=(...z)=>z.map(iki).join(':');
 function sinavKarti(){
-  if(sayfa==='sayac'&&durum().bas)return null; // çalışırken hiç oluşturma
   if(!al('sinavTohum',0)){koy('sinavTohum',1);if(!al('sinav',[]).length)koy('sinav',[{ad:'TYT',tarih:'2027-06-19',saat:''},{ad:'AYT',tarih:'2027-06-20',saat:''}])}
   const simdi=Date.now();
   const sin=al('sinav',[]).map(x=>({ad:x.ad,saat:x.saat,t:new Date(x.tarih+'T'+(x.saat||'00:00')+':00').getTime()})).filter(x=>x.t-simdi>-864e5).sort((a,b)=>a.t-b.t).slice(0,2);
