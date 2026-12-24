@@ -1,10 +1,13 @@
 package com.shi001.poleposition;
 
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.OpenableColumns;
 import android.view.View;
@@ -21,6 +24,7 @@ import java.io.OutputStream;
 
 public class MainActivity extends Activity {
     static final String ADRES = "https://shi001-star.github.io/pole-position/";
+    static boolean onde;
     WebView web;
     ValueCallback<Uri[]> dosyaCb;
     String bekleyenYedek;
@@ -90,12 +94,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        onde = true;
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Alarm.KIMLIK);
         web.onResume();
         tamEkran();
     }
 
     @Override
     protected void onPause() {
+        onde = false;
         web.onPause();
         super.onPause();
     }
@@ -148,6 +155,18 @@ public class MainActivity extends Activity {
     }
 
     class Kopru {
+        // Sayaç bitiş alarmı: an (ms) 0 ise iptal
+        @JavascriptInterface
+        public void alarm(double an, String baslik, boolean sesli) {
+            runOnUiThread(() -> {
+                if (an > 0 && Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 3);
+                }
+                Alarm.kur(getApplicationContext(), (long) an, baslik, sesli);
+            });
+        }
+
         @JavascriptInterface
         public void kaydet(String ad, String icerik) {
             runOnUiThread(() -> {

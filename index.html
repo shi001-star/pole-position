@@ -551,7 +551,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.18";
+const SURUM="10.19";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -657,6 +657,18 @@ function unutSor(){
     el('button',{textContent:'Evet, devam et',onclick:devam}),
     el('button',{textContent:'Hayır, 5 saatte durdur',onclick:durdur})));
 }
+// APK: Pomodoro ve geri sayımın biteceği an telefona bildirilir, arkadayken bildirimi Android gösterir
+let alarmAn=null;
+function alarmEsitle(){
+  if(!window.PolePos?.alarm)return;
+  const d=durum(),h=hedefSn(d),an=d.bas&&h?d.bas+h*1000-d.birikmis:0;
+  if(an===alarmAn)return;
+  // süresi kendiliğinden dolan alarm iptal edilmez: sayfa arkada çalışırken bildirimden önce davranabilir
+  const doldu=!an&&alarmAn>0&&alarmAn<=Date.now()+1000;
+  alarmAn=an;
+  if(doldu||(an&&an<=Date.now()))return;
+  window.PolePos.alarm(an,d.mola?"Mola bitti":d.mod==="pomo"?"Pomodoro bitti":"Geri sayım bitti",!!ayar().ses);
+}
 function kontrol(){
   if(unutuldu(durum())){unutSor();return}
   $('unut')?.remove();
@@ -750,6 +762,7 @@ function ciz(){
   scrollTo(0,kaydirma);
   sabitle();
   popUygula();
+  if(yuklendi)alarmEsitle();
   if(yuklendi&&!ilkCizildi){ilkCizildi=true;if(durum().bas){uyanik(true);sesHazirla()}{const son=al("sonSurum","");if(son&&son!==SURUM)setTimeout(()=>bildir("Güncellendi · Sürüm "+SURUM),900);if(son!==SURUM)koy("sonSurum",SURUM)}if(sayfa==="sayac")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
 }
 const ekle=(...c)=>$("ekran").append(...c);
@@ -1727,6 +1740,6 @@ function istatistikTazele(){
   sonSaniye=sn;ciz();
 }
 requestAnimationFrame(saliseDongusu);
-setInterval(()=>{if(yuklendi){kontrol();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},250);
+setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},250);
 </script>
 </body></html>
