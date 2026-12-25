@@ -4,14 +4,14 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 const html = fs.readFileSync("index.html", "utf8");
-const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)];
+const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)];
 test("inline JavaScript parses", () => {
   assert.ok(scripts.length > 0, "index.html içinde script bulunamadı");
   for (const [i, match] of scripts.entries()) new vm.Script(match[1], { filename: "index.html script " + i });
 });
 
 function helper(prefix, name) {
-  const line = html.split("\\n").find(x => x.startsWith(prefix));
+  const line = html.split("\n").find(x => x.startsWith(prefix));
   assert.ok(line, name + " yardımcısı bulunamadı");
   return vm.runInNewContext(line + ";" + name);
 }
@@ -38,10 +38,10 @@ test("bulut ve cihaz kayıtları birleştirilir, çakışmada cihaz kaydı korun
 });
 
 test("yerel dk_ kayıtlarını topluca silen işlem yok ve 250ms döngüsü azaltılmış", () => {
-  assert.doesNotMatch(html, /localStorage\\.clear\\s*\\(/);
+  assert.doesNotMatch(html, /localStorage\.clear\s*\(/);
   const geldi = html.slice(html.indexOf("function geldi(r){"), html.indexOf("async function baglan(){"));
-  assert.doesNotMatch(geldi, /Object\\.keys\\(bellek\\)\\.forEach\\(k=>delete bellek\\[k\\]\\)/);
+  assert.doesNotMatch(geldi, /Object\.keys\(bellek\)\.forEach\(k=>delete bellek\[k\]\)/);
   assert.match(geldi, /kayitlariBirlestir/);
-  assert.match(html, /setInterval\\(\\(\\)=>\\{if\\(yuklendi\\)\\{kontrol\\(\\);alarmEsitle\\(\\);tazele\\(\\)/);
-  assert.match(html, /\\},1000\\);/);
+  assert.match(html, /setInterval\(\(\)=>\{if\(yuklendi\)\{kontrol\(\);alarmEsitle\(\);tazele\(\)/);
+  assert.match(html, /\},1000\);/);
 });
