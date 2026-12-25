@@ -261,58 +261,61 @@ body.odakli:has(#ufuk) .marka{opacity:.22}
 #ufuk canvas.yok{width:56%;aspect-ratio:1;margin:36px auto;border-radius:50%;background:#000;box-shadow:0 0 0 3px #ffd9a0,0 0 60px 16px #c96a1e}
 .secici.dort{display:grid;grid-template-columns:1fr 1fr}
 /* ===== İstatistik ===== */
-#st{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-variant-numeric:tabular-nums}
+#st{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;font-variant-numeric:tabular-nums}
 #st.gir>*{animation:stGel .5s cubic-bezier(.2,.8,.2,1) backwards}
-#st.gir>:nth-child(2){animation-delay:.05s}#st.gir>:nth-child(3){animation-delay:.1s}#st.gir>:nth-child(4){animation-delay:.15s}
-#st.gir .stHafta .yol i{animation:stBuyu .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
+#st.gir>:nth-child(2){animation-delay:.06s}#st.gir>:nth-child(3){animation-delay:.12s}
+#st.gir .stDilim{animation:stHalka .9s .15s cubic-bezier(.2,.8,.2,1) backwards}
+#st.gir .stHafta .yol span{animation:stBuyu .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes stGel{from{opacity:0;transform:translateY(12px)}}@keyframes stBuyu{from{transform:scaleY(0)}}
-.stKart{min-width:0;padding:20px;border-radius:24px;border:1px solid var(--cizgi);background:linear-gradient(170deg,rgba(255,255,255,.045),rgba(255,255,255,.01))}
-.stHero{position:relative;overflow:hidden;padding:22px;border-color:color-mix(in srgb,var(--vurgu) 28%,var(--cizgi));background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--vurgu) 16%,transparent),transparent 58%),linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.015))}
-.stHeroUst{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soluk);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
-.stHeroUst b{color:var(--vurgu2);font-weight:600;letter-spacing:.08em}
-.stHeroSure{display:block;margin:10px 0 14px;font-size:clamp(38px,11vw,52px);line-height:1.05;font-weight:250;letter-spacing:-.045em}
-.stHeroTrack{height:6px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.09)}
-.stHeroTrack i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--vurgu),var(--vurgu2))}
-.stHeroHedef{display:flex;justify-content:space-between;gap:10px;margin-top:9px;color:var(--soluk);font-size:11px}
-.stHeroHedef b{color:var(--yazi,#fff);font-weight:500}
-.stHeroAlt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;padding-top:15px;border-top:1px solid var(--cizgi)}
-.stHeroMetrik span{display:block;color:var(--soluk);font-size:11px}
-.stHeroMetrik b{display:block;margin-top:4px;font-size:20px;font-weight:400;letter-spacing:-.02em}
-@media(max-width:360px){.stHero{padding:18px}.stHeroSure{font-size:38px}}
+@keyframes stHalka{from{stroke-dasharray:0 100}}
+.stKart{min-width:0;padding:20px;border-radius:26px;border:1px solid var(--cizgi);background:linear-gradient(170deg,rgba(255,255,255,.045),rgba(255,255,255,.008))}
 #st p{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--soluk)}
-
-/* hafta şeridi: her günün süresi sütunun üstünde */
+.stBas{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.stBas h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.26em;text-transform:uppercase}
+.stBas span{font-size:12px;color:var(--soluk)}
+/* seçili gün: hedef halkası, dilimler dersler */
+.stHalka{position:relative;width:min(100%,228px);aspect-ratio:1;margin:18px auto 0}
+.stHalka svg{width:100%;height:100%;transform:rotate(-90deg)}
+.stHalka circle{fill:none;stroke-width:2.3}
+.stIz{stroke:rgba(255,255,255,.07)}
+.stOrta{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.stSure{display:flex;align-items:baseline;justify-content:center;font-size:46px;font-weight:200;letter-spacing:-.03em;line-height:1}
+.stSure small{margin:0 7px 0 3px;font-size:13px;font-weight:400;letter-spacing:0;color:var(--soluk)}
+.stSure small:last-child{margin-right:0}
+.stOrta>em{font-style:normal;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--vurgu2)}
+#st .stNot{margin:14px 0 0;text-align:center}
+/* dersler */
+.stListe{margin-top:16px}
+.stDers{display:grid;grid-template-columns:8px minmax(0,1fr) auto 38px;align-items:center;gap:10px;padding:13px 0;font-size:14px;border-top:1px solid var(--cizgi)}
+.stDers>i{width:8px;height:8px;border-radius:50%}
+.stDers span{overflow-wrap:anywhere}
+.stDers b{font-weight:500}
+.stDers small{text-align:right;font-size:11px;color:var(--soluk)}
+/* hafta: sütunlar ders renkleriyle, kesik çizgi günlük hedef */
 .stNav{display:flex;align-items:center;justify-content:space-between;font-size:13px}
 .stOk{display:grid;place-items:center;padding:0 0 3px;line-height:1;width:36px;height:36px;border-radius:50%;border:1px solid var(--cizgi);background:none;color:inherit;font-size:20px}
 .stOk:disabled{opacity:.2}
-.stHafta{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:14px}
+.stHafta{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:14px}
 .stHafta button{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:8px 0;border:1px solid transparent;border-radius:14px;background:none;color:var(--soluk);font-size:11px}
-.stHafta button.sec{border-color:color-mix(in srgb,var(--vurgu) 55%,transparent);background:color-mix(in srgb,var(--vurgu) 12%,transparent);color:var(--yazi,#fff)}
+.stHafta button.sec{border-color:color-mix(in srgb,var(--vurgu) 55%,transparent);background:color-mix(in srgb,var(--vurgu) 10%,transparent);color:var(--yazi,#fff)}
 .stHafta button:disabled{opacity:.35}
 .stHafta .sure{height:26px;display:flex;flex-direction:column;justify-content:flex-end;line-height:13px;font-size:10px;white-space:nowrap}
-.stHafta .yol{height:70px;width:8px;display:flex;align-items:flex-end;border-radius:8px;background:rgba(255,255,255,.06)}
-.stHafta .yol i{display:block;width:100%;border-radius:8px;background:color-mix(in srgb,var(--vurgu) 60%,transparent);transform-origin:bottom}
-.stHafta .tam i{background:var(--vurgu)}
+.stHafta .yol{height:92px;width:10px;display:flex;flex-direction:column-reverse;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.055)}
+.stHafta .yol span{display:flex;flex-direction:column-reverse;width:100%;transform-origin:bottom;border-radius:10px;overflow:hidden}
+.stHafta .yol i{display:block;width:100%;flex:none}
 .stHafta .ad{line-height:1.35;text-align:center}
 .stHafta .ad b{display:block;font-weight:600;font-size:13px}
 .stHafta .bugun .ad{color:var(--vurgu2)}
-/* seçili gün */
-.stToplam{display:block;margin:6px 0 0;font-size:40px;line-height:1.15;font-weight:200}
-.stNot{display:block;font-size:13px;color:var(--soluk);margin-bottom:4px}
-/* dersler */
-.stBas{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
-.stBas h3{margin:0;font-size:11px;font-weight:600;letter-spacing:.26em;text-transform:uppercase}
-.stBas span{font-size:12px;color:var(--soluk)}
-.stDers{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:8px 10px;padding:12px 0 2px;font-size:14px}
-.stDers b{font-weight:400}
-.stDers>div{grid-column:1/-1;height:4px;border-radius:4px;background:rgba(255,255,255,.07)}
-.stDers i{display:block;height:4px;border-radius:4px;background:var(--vurgu)}
+.stCizgi{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.2);pointer-events:none}
+.stAlt{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;font-size:11px;color:var(--soluk)}
+.stAlt i{width:16px;border-top:1px dashed rgba(255,255,255,.4)}
 /* ayrıntılar */
 .stAc{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 20px;border-radius:20px;border:1px solid var(--cizgi);background:none;color:inherit;font-size:14px;text-align:left}
 .stAc i{font-style:normal;color:var(--vurgu2);font-size:20px;line-height:1;transition:transform .25s}
 .stAc[aria-expanded=true] i{transform:rotate(90deg)}
-.stFazla{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.stFazla{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .stFazla[hidden]{display:none}
+.stFazla .stBas+.stDers{margin-top:8px}
 .stIsi{display:grid;grid-template-rows:repeat(7,auto);grid-template-columns:repeat(18,1fr);grid-auto-flow:column;gap:3px;margin-top:14px}
 .stIsi i,.stLejant i{aspect-ratio:1;border-radius:4px;background:rgba(255,255,255,.055)}
 #st i.s1{background:color-mix(in srgb,var(--vurgu) 28%,transparent)}#st i.s2{background:color-mix(in srgb,var(--vurgu) 52%,transparent)}
@@ -326,6 +329,7 @@ body.odakli:has(#ufuk) .marka{opacity:.22}
 .stSatir>div{text-align:right;min-width:0;overflow-wrap:anywhere}
 .stSatir b{display:block;font-weight:400}.stSatir small{font-size:11px;color:var(--soluk)}
 @media (prefers-reduced-motion:reduce){#st *{animation:none!important;transition:none!important}}
+
 /* ===== Görünüm ayrıntıları (Ayarlar'dan tek tek kapatılır) ===== */
 /* 1. Alt menü: sadece seçili sekmede yazı */
 body.g-menu nav button{align-content:center;transition:flex-grow .3s ease,background .25s,color .25s,font-size .25s,gap .25s}
@@ -642,7 +646,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.25";
+const SURUM="10.26";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1554,6 +1558,20 @@ const stKey=t=>{const d=new Date(t);return d.getFullYear()*1e4+(d.getMonth()+1)*
 const stOnce=n=>{const t=new Date();t.setHours(12,0,0,0);t.setDate(t.getDate()-n);return t};
 const stTarih=(t,o={day:'numeric',month:'long'})=>new Date(t).toLocaleDateString('tr-TR',o);
 const stSure=s=>s>=3600?kisa(s).replace(' 0 dk',''):kisa(s);
+const ST_RENK=['#ef4b43','#e8b84a','#3fbf8f','#5b8cff','#b079e8','#f08a3c','#4cc3d9','#e86fa3','#9bbf4a','#c9ced8'];
+const stRenk=ad=>{let i=dersler().indexOf(ad);if(i<0)i=[...ad].reduce((n,h)=>n+h.charCodeAt(0),0);return ST_RENK[i%ST_RENK.length]};
+const stSirala=o=>Object.keys(o).sort((a,b)=>o[b]-o[a]);
+// Günün halkası: tam tur günlük hedeftir, her dilim bir ders
+function stHalka(toplamlar,s,hedef){
+  const yap=(ad,oz)=>{const e=document.createElementNS('http://www.w3.org/2000/svg',ad);for(const [k,v] of Object.entries(oz))e.setAttribute(k,v);return e};
+  const svg=yap('svg',{viewBox:'0 0 36 36','aria-hidden':'true'}),daire=oz=>yap('circle',{cx:18,cy:18,r:15.915,...oz});
+  svg.append(daire({class:'stIz'}));
+  const adlar=stSirala(toplamlar),taban=Math.max(hedef,s),bosluk=adlar.length>1||s<hedef?.6:0;let bas=0;
+  for(const a of adlar){const pay=toplamlar[a]/taban*100,boy=Math.max(.3,pay-bosluk);
+    const c=daire({class:'stDilim',stroke:stRenk(a),'stroke-dasharray':boy+' '+(100-boy),'stroke-dashoffset':-bas});svg.append(c);bas+=pay}
+  return el('div',{className:'stHalka'},svg,el('div',{className:'stOrta'},sureYaz(s,'stSure'),
+    el('em',{textContent:s>=hedef?'Hedef tamam':'Hedef %'+Math.floor(s/hedef*100)})));
+}
 function istatistik(){
   const k=kayitlar(),d0=durum();
   if(!d0.mola&&gecen(d0)>=1)k.push({ders:d0.ders,sure:Math.floor(gecen(d0)),zaman:d0.ilk||Date.now()});
@@ -1573,50 +1591,40 @@ function istatistik(){
   const kutu=(sinif,...c)=>el('section',{className:'stKart '+sinif},...c);
   const bas=(ad,alt)=>el('div',{className:'stBas'},el('h3',{textContent:ad}),el('span',{textContent:alt||''}));
   const dersSatirlari=toplamlar=>{
-    const adlar=Object.keys(toplamlar).sort((a,b)=>toplamlar[b]-toplamlar[a]),enCok=Math.max(1,...Object.values(toplamlar));
-    return adlar.map(a=>{const cubuk=el('i');cubuk.style.width=Math.max(2,toplamlar[a]/enCok*100)+'%';
-      return el('div',{className:'stDers'},el('span',{textContent:a}),el('b',{textContent:stSure(toplamlar[a])}),el('div',{},cubuk))});
+    const top=Object.values(toplamlar).reduce((n,x)=>n+x,0);
+    return stSirala(toplamlar).map(a=>{const nokta=el('i');nokta.style.background=stRenk(a);
+      return el('div',{className:'stDers'},nokta,el('span',{textContent:a}),el('b',{textContent:stSure(toplamlar[a])}),el('small',{textContent:'%'+Math.round(toplamlar[a]/top*100)}))});
   };
 
-  // --- hafta: her günün süresi görünür, dokunulan gün aşağıda açılır
   const gunler=haftaGunleri(stGeri);
   const varsayilan=stGeri?([...gunler].reverse().find(t=>al_(t))||gunler[0]):stOnce(0);
   const secili=gunler.find(t=>stKey(t)===stGun)||varsayilan,sk=stKey(secili);
-  const haftaToplam=gunler.reduce((n,t)=>n+al_(t),0),haftaGun=gunler.filter(t=>al_(t)>0).length;
-  const bugunOran=Math.min(100,bugun/hedef*100);
+
+  // --- seçili gün: halka ve dersler
+  const s=al_(secili),gunDers=G.get(sk)?.d||{},dunK=stKey(stOnce(1));
+  const gunAdi=sk===bugunK?'Bugün':sk===dunK?'Dün':stTarih(secili,{weekday:'long'});
+  const not=s>=hedef?'':sk===bugunK?'Hedefe '+stSure(hedef-s)+' kaldı':s?'':'Bu gün çalışma yok.';
+  kok.append(kutu('',bas(gunAdi,stTarih(secili)),stHalka(gunDers,s,hedef),
+    not?el('p',{className:'stNot',textContent:not}):'',
+    s?el('div',{className:'stListe'},...dersSatirlari(gunDers)):''));
+
+  // --- hafta: hangi gün hangi dersten ne kadar
   const tavan=Math.max(hedef,...gunler.map(al_));
   const serit=el('div',{className:'stHafta'},...gunler.map(t=>{
-    const s=al_(t),a=stKey(t),c=el('i');c.style.height=s?Math.max(6,s/tavan*100)+'%':'0';
-    const parca=!s?['–']:s>=3600?[Math.floor(s/3600)+' sa',...(Math.floor(s/60)%60?[Math.floor(s/60)%60+' dk']:[])]:[kisa(s)];
-    return el('button',{type:'button',className:[a===sk?'sec':'',a===bugunK?'bugun':'',s>=hedef?'tam':''].join(' '),disabled:a>bugunK,
-      ariaLabel:stTarih(t,{day:'numeric',month:'long',weekday:'long'})+': '+stSure(s),onclick:()=>{stGun=a;ciz()}},
-      el('span',{className:'sure'},...parca.map(m=>el('span',{textContent:m}))),el('span',{className:'yol'},c),
+    const x=al_(t),a=stKey(t),dersleri=G.get(a)?.d||{},yigin=el('span');yigin.style.height=x?Math.max(6,x/tavan*100)+'%':'0';
+    for(const ad of stSirala(dersleri)){const i=el('i');i.style.cssText='height:'+dersleri[ad]/x*100+'%;background:'+stRenk(ad);yigin.append(i)}
+    const parca=!x?['–']:x>=3600?[Math.floor(x/3600)+' sa',...(Math.floor(x/60)%60?[Math.floor(x/60)%60+' dk']:[])]:[kisa(x)];
+    return el('button',{type:'button',className:[a===sk?'sec':'',a===bugunK?'bugun':''].join(' '),disabled:a>bugunK,
+      ariaLabel:stTarih(t,{day:'numeric',month:'long',weekday:'long'})+': '+stSure(x),onclick:()=>{stGun=a;ciz()}},
+      el('span',{className:'sure'},...parca.map(m=>el('span',{textContent:m}))),el('span',{className:'yol'},yigin),
       el('span',{className:'ad'},el('span',{textContent:stTarih(t,{weekday:'short'})}),el('b',{textContent:t.getDate()})));
   }));
+  // hedef çizgisi: düğmenin kenarı, boşluğu ve süre yazısından (41px) sonra 92px'lik sütun
+  const cizgi=el('div',{className:'stCizgi'});cizgi.style.top=41+92*(1-hedef/tavan)+'px';serit.append(cizgi);
   const ok=(y,et,kapali,adim)=>el('button',{className:'stOk',textContent:y,ariaLabel:et,disabled:kapali,onclick:()=>{stGeri+=adim;stGun=0;ciz()}});
-  // --- günlük özet ve haftalık toplam
-  const heroTrack=el('div',{className:'stHeroTrack'},el('i'));
-  heroTrack.firstChild.style.width=bugunOran+'%';
-  const hero=kutu('stHero',
-    el('div',{className:'stHeroUst'},el('span',{textContent:'BUGÜN'}),el('b',{textContent:stTarih(Date.now(),{day:'numeric',month:'long'})})),
-    el('b',{className:'stHeroSure',textContent:bugun?stSure(bugun):'0 dk'}),
-    heroTrack,
-    el('div',{className:'stHeroHedef'},el('span',{textContent:'Günlük hedef · '+stSure(hedef)}),el('b',{textContent:Math.round(bugunOran)+'%'})),
-    el('div',{className:'stHeroAlt'},
-      el('div',{className:'stHeroMetrik'},el('span',{textContent:stGeri?'Haftalık toplam':'Bu haftaki toplam'}),el('b',{textContent:haftaToplam?stSure(haftaToplam):'0 dk'})),
-      el('div',{className:'stHeroMetrik'},el('span',{textContent:'Çalışılan gün'}),el('b',{textContent:haftaGun+' / 7 gün'}))));
-  kok.append(hero);
-
-  // --- seçili gün: hangi dersten ne kadar
-  const s=al_(secili),dunK=stKey(stOnce(1));
-  const gunAdi=sk===bugunK?'Bugün':sk===dunK?'Dün':stTarih(secili,{weekday:'long'});
-  kok.append(kutu('',bas(gunAdi,stTarih(secili)),
-    el('b',{className:'stToplam',textContent:s?stSure(s):'0 dk'}),
-    el('span',{className:'stNot',textContent:s>=hedef?'Günlük hedef tamam.':sk===bugunK?'Hedefe '+stSure(hedef-s)+' kaldı':s?'':'Bu gün çalışma yok.'}),
-    ...dersSatirlari(G.get(sk)?.d||{})));
-
   kok.append(kutu('',el('div',{className:'stNav'},ok('‹','Önceki hafta',stKey(gunler[0])<=stKey(ilk),1),
-    el('b',{textContent:stGeri?stTarih(gunler[0])+' – '+stTarih(gunler[6]):'Bu hafta'}),ok('›','Sonraki hafta',!stGeri,-1)),serit));
+    el('b',{textContent:stGeri?stTarih(gunler[0])+' – '+stTarih(gunler[6]):'Bu hafta'}),ok('›','Sonraki hafta',!stGeri,-1)),serit,
+    el('div',{className:'stAlt'},el('i'),el('span',{textContent:'Günlük hedef '+stSure(hedef)}))));
 
   // --- ayrıntılar: dokununca açılır
   const fazla=el('div',{className:'stFazla',hidden:!stAcik});
