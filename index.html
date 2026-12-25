@@ -1521,11 +1521,11 @@ function istatistik(){
   heroTrack.firstChild.style.width=bugunOran+'%';
   const hero=kutu('stHero',
     el('div',{className:'stHeroUst'},el('span',{textContent:'BUGÜN'}),el('b',{textContent:stTarih(Date.now(),{day:'numeric',month:'long'})})),
-    el('b',{className:'stHeroSure',textContent:stSure(bugun)}),
+    el('b',{className:'stHeroSure',textContent:bugun?stSure(bugun):'0 dk'}),
     heroTrack,
     el('div',{className:'stHeroHedef'},el('span',{textContent:'Günlük hedef · '+stSure(hedef)}),el('b',{textContent:Math.round(bugunOran)+'%'})),
     el('div',{className:'stHeroAlt'},
-      el('div',{className:'stHeroMetrik'},el('span',{textContent:stGeri?'Haftalık toplam':'Bu haftaki toplam'}),el('b',{textContent:stSure(haftaToplam)})),
+      el('div',{className:'stHeroMetrik'},el('span',{textContent:stGeri?'Haftalık toplam':'Bu haftaki toplam'}),el('b',{textContent:haftaToplam?stSure(haftaToplam):'0 dk'})),
       el('div',{className:'stHeroMetrik'},el('span',{textContent:'Çalışılan gün'}),el('b',{textContent:haftaGun+' / 7 gün'}))));
   kok.append(hero);
 
