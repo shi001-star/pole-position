@@ -45,3 +45,11 @@ test("yerel dk_ kayıtlarını topluca silen işlem yok ve 250ms döngüsü azal
   assert.match(html, /setInterval\(\(\)=>\{if\(yuklendi\)\{kontrol\(\);alarmEsitle\(\);tazele\(\)/);
   assert.match(html, /\},1000\);/);
 });
+
+test("kronometre çalışan ve duraklatılmış süreyi doğru hesaplar", () => {
+  const line = html.split("\n").find(x => x.startsWith("const gecen="));
+  assert.ok(line, "gecen hesaplayıcısı bulunamadı");
+  const gecen = vm.runInNewContext(line + ";gecen", { Date: { now: () => 5000 } });
+  assert.equal(gecen({ birikmis: 2000, bas: 3000 }), 4);
+  assert.equal(gecen({ birikmis: 2500, bas: 0 }), 2.5);
+});
