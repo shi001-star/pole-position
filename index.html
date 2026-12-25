@@ -518,9 +518,14 @@ function belgeler(){const h={};for(const [k,v] of Object.entries(bellek)){
   if(k!=="kayit"){h[k]=v;continue}
   const ay={};al("kayit",[]).forEach(x=>{(ay["kayit-"+gun(x.zaman).slice(0,7)]??=[]).push(x)});
   Object.entries(ay).forEach(([a,l])=>h[a]=JSON.stringify(l))}return h}
-function coz(r){const b={kayit:[]};for(const [a,v] of Object.entries(r)){
-  if(a.startsWith("kayit-")){try{b.kayit.push(...JSON.parse(v))}catch{}}else b[a]=v}
-  b.kayit=JSON.stringify(b.kayit);return b}
+const bulutKayitlariniCoz=r=>Object.entries(r).filter(([a])=>a.startsWith("kayit-")).flatMap(([,v])=>{const l=JSON.parse(v);if(!Array.isArray(l))throw Error("Bulut kayıtları geçersiz");return l});
+const kayitlariBirlestir=(bulut,yerel)=>[...new Map([...bulut,...yerel].map(x=>[x.zaman+x.ders,x])).values()];
+function coz(r){
+  const b={kayit:JSON.stringify(bulutKayitlariniCoz(r))};
+  for(const [a,v] of Object.entries(r))if(!a.startsWith("kayit-"))b[a]=v;
+  for(const [a,v] of Object.entries(b)){let x;try{x=JSON.parse(v)}catch{throw Error("Bulut verisi okunamadı")}
+    if(!yedekSaglam([[a,x]]))throw Error("Bulut verisi geçersiz")}
+  return b}
 async function gonder(){
   if(!kol||!hazir||gonderiyor)return;gonderiyor=true;
   try{for(;;){const h=belgeler();
@@ -533,14 +538,17 @@ async function gonder(){
 }
 function geldi(r){
   if(gonderiyor)return;
-  uzak=r;const ilk=!hazir;hazir=true;
+  uzak=r;hazir=true;
   if(!Object.keys(r).length){gonder();return}
-  if(kirli){if(ilk){const b=coz(r);const m=new Map([...JSON.parse(b.kayit),...al("kayit",[])].map(x=>[x.zaman+x.ders,x]));
-    for(const k in b)if(!(k in bellek))bellek[k]=b[k];bellek.kayit=JSON.stringify([...m.values()]);yerel()}gonder();return}
-  const b=coz(r),degisti=Object.keys(b).some(k=>b[k]!==bellek[k])||Object.keys(bellek).some(k=>!(k in b));
-  if(!degisti)return;
-  Object.keys(bellek).forEach(k=>delete bellek[k]);Object.assign(bellek,b);yerel();
-  if(yuklendi&&!["INPUT","SELECT"].includes(document.activeElement?.tagName))ciz();
+  let b;try{b=coz(r)}catch{bildir("Bulut verisi okunamadı. Bu cihazdaki kayıtlar korundu.");return}
+  // Kayıtlar birleştirilir; eksik bulut belgeleri cihazdaki verileri silemez.
+  b.kayit=JSON.stringify(kayitlariBirlestir(JSON.parse(b.kayit),al("kayit",[])));
+  // Yerel değişiklik bekliyorsa cihazdaki ayarlar kazanır; değilse bulutun güncel ayarları alınır.
+  for(const k of Object.keys(bellek))if(k!=="kayit"&&(!(k in b)||kirli))b[k]=bellek[k];
+  const degisti=Object.keys(b).some(k=>b[k]!==bellek[k]);
+  Object.assign(bellek,b);yerel();
+  if(degisti&&yuklendi&&!["INPUT","SELECT"].includes(document.activeElement?.tagName))ciz();
+  gonder();
 }
 async function baglan(){
   const ac=()=>{if(!yuklendi){yuklendi=true;ciz()}};
@@ -564,7 +572,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.23";
+const SURUM="10.24";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1759,6 +1767,6 @@ function istatistikTazele(){
   sonSaniye=sn;ciz();
 }
 requestAnimationFrame(saliseDongusu);
-setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},250);
+setInterval(()=>{if(yuklendi){kontrol();alarmEsitle();tazele();sadeTazele();bayrakBak();istatistikTazele();hedefUyarisi();if(sayfa==="sayac"&&gun()!==baslikGunu)ciz()}},1000);
 </script>
 </body></html>
