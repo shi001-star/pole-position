@@ -464,6 +464,76 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .sade .sTus{width:64px;height:64px;min-height:64px;border-radius:50%;padding:0;background:none;border:1px solid rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
 .sade .sTus svg{width:22px;height:22px}
 .sade .sCik{background:none;border:0;font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--soluk);padding:8px 20px}
+
+/* ===== 10.25 · Sayaç ekranı görsel iyileştirmeleri ===== */
+/* Ders seçimi: seçili ders tek, net bir odak noktası olsun. */
+.dersKapsa{
+  width:fit-content;max-width:100%;margin:10px auto 4px;padding:0 14px;
+  border:1px solid color-mix(in srgb,var(--vurgu) 32%,var(--cizgi));
+  border-radius:18px;background:linear-gradient(145deg,color-mix(in srgb,var(--vurgu) 10%,transparent),rgba(255,255,255,.018));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.045),0 10px 24px -20px var(--vurgu);
+}
+.dersKart{padding:11px 8px 10px;gap:5px}
+.dersKart b{font-size:21px;line-height:1.2}
+.dersKart em{font-size:10px;letter-spacing:.14em;color:var(--vurgu2)}
+.dersSec{padding:17px 4px;font-size:18px}
+.dersSec.secili{color:var(--vurgu2)}
+.dersSec.secili span::after{content:'✓';margin-left:10px;font:12px system-ui;color:var(--yesil)}
+/* Kronometre: merkez daha belirgin, çevresindeki boşluklar daha dengeli. */
+.kSahne{width:min(100%,326px);margin:14px auto 4px}
+.kOrta{gap:11px}
+.kSure{font-size:clamp(44px,13.8vw,52px);font-weight:250;letter-spacing:-.035em}
+.kDurum{font-size:9px;letter-spacing:.34em}
+.kSahne.calisiyor .kHale{animation:kNefes 6s ease-in-out infinite}
+.kKont{margin-top:16px;gap:12px}
+.kYan{width:54px;height:54px;background:linear-gradient(150deg,rgba(255,255,255,.075),rgba(255,255,255,.015));border-color:rgba(255,255,255,.14)}
+.kAna{width:78px;height:78px;box-shadow:inset 0 1px 1px rgba(255,255,255,.6),0 0 0 6px color-mix(in srgb,var(--vurgu) 11%,transparent),0 14px 28px -12px color-mix(in srgb,var(--vurgu) 68%,transparent)}
+.kIkinci{margin-top:10px}
+.kIkinci button{height:40px;letter-spacing:.025em}
+.kKomp{margin-top:18px;padding-top:17px;gap:4px}
+.kKmp{gap:6px}
+.kMini{width:min(25vw,86px)}
+.kEt{font-size:9px;letter-spacing:.18em}
+.kDeg{font-size:11px;color:#c9c5bb}
+#kbH,#kpH,#ktH{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--vurgu) 65%,transparent))}
+.kSahne.mola .kSure{text-shadow:0 0 20px color-mix(in srgb,var(--yesil) 24%,transparent)}
+/* Olay Ufku modunda aynı kontrol hiyerarşisi ve daha okunaklı günlük özet. */
+#ekran:has(#ufuk) .dersKapsa{margin-top:8px}
+#ekran:has(#ufuk) .tSaat{margin-top:2px}
+#ekran:has(#ufuk) .tKumanda{margin-top:14px}
+#ekran:has(#ufuk) .tOzet{gap:12px;margin:18px 2px 12px;padding:14px 4px;border-color:rgba(232,200,138,.16)}
+#ekran:has(#ufuk) .tOzet>div{min-width:0}
+#ekran:has(#ufuk) .tOzet span{font-size:9px;letter-spacing:.16em}
+#ekran:has(#ufuk) .tOzet b{font-size:21px;font-weight:350}
+#ekran:has(#ufuk) .kIkinci button{transition:background .18s,transform .15s}
+#ekran:has(#ufuk) .kIkinci button:active{background:rgba(255,220,170,.08)}
+/* Odak modu: ekrandaki tek iş ders ve süre; sade, yüksek kontrastlı görünüm. */
+.sade{
+  background:radial-gradient(90% 55% at 50% 43%,color-mix(in srgb,var(--vurgu) 9%,transparent),transparent 72%),var(--arka);
+  padding-top:calc(env(safe-area-inset-top,0px) + 44px);
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 32px);
+}
+.sade .sDers{font-size:11px;letter-spacing:.34em;color:var(--vurgu2);max-width:90%;overflow-wrap:anywhere}
+.sade .sSure{font-variant-numeric:tabular-nums;letter-spacing:-.045em;text-shadow:0 8px 32px rgba(0,0,0,.3)}
+.sade .sCizgi{height:2px;margin:24px auto 14px;background:rgba(255,255,255,.1);border-radius:9px;overflow:hidden}
+.sade .sCizgi i{height:2px;border-radius:9px;background:linear-gradient(90deg,var(--vurgu),var(--vurgu2))}
+.sade .sAlt{font-size:11px;letter-spacing:.12em}
+.sade .sTus{width:68px;height:68px;border:0;color:var(--uzeri);background:linear-gradient(145deg,var(--vurgu2),var(--vurgu));box-shadow:0 0 0 6px color-mix(in srgb,var(--vurgu) 12%,transparent),0 12px 28px -12px var(--vurgu)}
+.sade .sTus svg{width:24px;height:24px}
+.sade .sCik{font-size:10px;letter-spacing:.24em}
+@media(max-width:380px){
+  .kSahne{width:min(100%,300px)}
+  .kKont{gap:8px}
+  .kYan{width:49px;height:49px}
+  .kAna{width:72px;height:72px}
+  .kMini{width:min(24vw,78px)}
+  .kEt{letter-spacing:.13em}
+}
+@media(prefers-reduced-motion:reduce){
+  .kSahne.calisiyor .kHale{animation:none}
+  .kIkinci button,.kYan,.kAna{transition:none}
+}
+
 </style>
 
 <main id="ekran"></main><nav id="alt"></nav>
@@ -572,7 +642,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.24";
+const SURUM="10.25";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
