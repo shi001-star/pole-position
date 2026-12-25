@@ -267,6 +267,18 @@ body.odakli:has(#ufuk) .marka{opacity:.22}
 #st.gir .stHafta .yol i{animation:stBuyu .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes stGel{from{opacity:0;transform:translateY(12px)}}@keyframes stBuyu{from{transform:scaleY(0)}}
 .stKart{min-width:0;padding:20px;border-radius:24px;border:1px solid var(--cizgi);background:linear-gradient(170deg,rgba(255,255,255,.045),rgba(255,255,255,.01))}
+.stHero{position:relative;overflow:hidden;padding:22px;border-color:color-mix(in srgb,var(--vurgu) 28%,var(--cizgi));background:radial-gradient(ellipse at 100% 0%,color-mix(in srgb,var(--vurgu) 16%,transparent),transparent 58%),linear-gradient(145deg,rgba(255,255,255,.065),rgba(255,255,255,.015))}
+.stHeroUst{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--soluk);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.stHeroUst b{color:var(--vurgu2);font-weight:600;letter-spacing:.08em}
+.stHeroSure{display:block;margin:10px 0 14px;font-size:clamp(38px,11vw,52px);line-height:1.05;font-weight:250;letter-spacing:-.045em}
+.stHeroTrack{height:6px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.09)}
+.stHeroTrack i{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--vurgu),var(--vurgu2))}
+.stHeroHedef{display:flex;justify-content:space-between;gap:10px;margin-top:9px;color:var(--soluk);font-size:11px}
+.stHeroHedef b{color:var(--yazi,#fff);font-weight:500}
+.stHeroAlt{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;padding-top:15px;border-top:1px solid var(--cizgi)}
+.stHeroMetrik span{display:block;color:var(--soluk);font-size:11px}
+.stHeroMetrik b{display:block;margin-top:4px;font-size:20px;font-weight:400;letter-spacing:-.02em}
+@media(max-width:360px){.stHero{padding:18px}.stHeroSure{font-size:38px}}
 #st p{margin:12px 0 0;font-size:13px;line-height:1.5;color:var(--soluk)}
 
 /* hafta şeridi: her günün süresi sütunun üstünde */
@@ -552,7 +564,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.22";
+const SURUM="10.23";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1492,6 +1504,8 @@ function istatistik(){
   const gunler=haftaGunleri(stGeri);
   const varsayilan=stGeri?([...gunler].reverse().find(t=>al_(t))||gunler[0]):stOnce(0);
   const secili=gunler.find(t=>stKey(t)===stGun)||varsayilan,sk=stKey(secili);
+  const haftaToplam=gunler.reduce((n,t)=>n+al_(t),0),haftaGun=gunler.filter(t=>al_(t)>0).length;
+  const bugunOran=Math.min(100,bugun/hedef*100);
   const tavan=Math.max(hedef,...gunler.map(al_));
   const serit=el('div',{className:'stHafta'},...gunler.map(t=>{
     const s=al_(t),a=stKey(t),c=el('i');c.style.height=s?Math.max(6,s/tavan*100)+'%':'0';
@@ -1502,6 +1516,19 @@ function istatistik(){
       el('span',{className:'ad'},el('span',{textContent:stTarih(t,{weekday:'short'})}),el('b',{textContent:t.getDate()})));
   }));
   const ok=(y,et,kapali,adim)=>el('button',{className:'stOk',textContent:y,ariaLabel:et,disabled:kapali,onclick:()=>{stGeri+=adim;stGun=0;ciz()}});
+  // --- günlük özet ve haftalık toplam
+  const heroTrack=el('div',{className:'stHeroTrack'},el('i'));
+  heroTrack.firstChild.style.width=bugunOran+'%';
+  const hero=kutu('stHero',
+    el('div',{className:'stHeroUst'},el('span',{textContent:'BUGÜN'}),el('b',{textContent:stTarih(Date.now(),{day:'numeric',month:'long'})})),
+    el('b',{className:'stHeroSure',textContent:stSure(bugun)}),
+    heroTrack,
+    el('div',{className:'stHeroHedef'},el('span',{textContent:'Günlük hedef · '+stSure(hedef)}),el('b',{textContent:Math.round(bugunOran)+'%'})),
+    el('div',{className:'stHeroAlt'},
+      el('div',{className:'stHeroMetrik'},el('span',{textContent:stGeri?'Haftalık toplam':'Bu haftaki toplam'}),el('b',{textContent:stSure(haftaToplam)})),
+      el('div',{className:'stHeroMetrik'},el('span',{textContent:'Çalışılan gün'}),el('b',{textContent:haftaGun+' / 7 gün'}))));
+  kok.append(hero);
+
   // --- seçili gün: hangi dersten ne kadar
   const s=al_(secili),dunK=stKey(stOnce(1));
   const gunAdi=sk===bugunK?'Bugün':sk===dunK?'Dün':stTarih(secili,{weekday:'long'});
