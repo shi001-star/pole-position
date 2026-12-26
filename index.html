@@ -307,8 +307,8 @@ body.odakli:has(#ufuk) .marka{opacity:.22}
 .stHafta .ad b{display:block;font-weight:600;font-size:13px}
 .stHafta .bugun .ad{color:var(--vurgu2)}
 .stCizgi{position:absolute;left:0;right:0;border-top:1px dashed rgba(255,255,255,.2);pointer-events:none}
-.stAlt{display:flex;align-items:center;justify-content:center;gap:7px;margin-top:10px;font-size:11px;color:var(--soluk)}
-.stAlt i{width:16px;border-top:1px dashed rgba(255,255,255,.4)}
+.stAlt{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:10px;font-size:11px;color:var(--soluk)}
+.stAlt b{font-size:15px;font-weight:500;color:var(--yazi,#fff)}
 /* ayrıntılar */
 .stAc{display:flex;justify-content:space-between;align-items:center;width:100%;padding:16px 20px;border-radius:20px;border:1px solid var(--cizgi);background:none;color:inherit;font-size:14px;text-align:left}
 .stAc i{font-style:normal;color:var(--vurgu2);font-size:20px;line-height:1;transition:transform .25s}
@@ -716,7 +716,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.31";
+const SURUM="10.32";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1694,7 +1694,7 @@ function istatistik(){
   const ok=(y,et,kapali,adim)=>el('button',{className:'stOk',textContent:y,ariaLabel:et,disabled:kapali,onclick:()=>{stGeri+=adim;stGun=0;ciz()}});
   kok.append(kutu('',el('div',{className:'stNav'},ok('‹','Önceki hafta',stKey(gunler[0])<=stKey(ilk),1),
     el('b',{textContent:stGeri?stTarih(gunler[0])+' – '+stTarih(gunler[6]):'Bu hafta'}),ok('›','Sonraki hafta',!stGeri,-1)),serit,
-    el('div',{className:'stAlt'},el('i'),el('span',{textContent:'Günlük hedef '+stSure(hedef)}))));
+    el('div',{className:'stAlt'},el('span',{textContent:'Hafta toplamı'}),el('b',{textContent:stSure(gunler.reduce((n,t)=>n+al_(t),0))}))));
 
   // --- ayrıntılar: dokununca açılır
   const fazla=el('div',{className:'stFazla',hidden:!stAcik});
