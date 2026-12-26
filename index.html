@@ -716,7 +716,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.35";
+const SURUM="10.36";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1268,14 +1268,22 @@ void main(){vec3 c=texture(a,v+vec2(-2,0)*px).rgb+texture(a,v+vec2(2,0)*px).rgb+
 // sinema merceği çizgisi: yalnız en parlak noktalardan yatay ışık
 const UFUK_IZ=`in vec2 v;out vec4 o;uniform sampler2D a;uniform vec2 px;
 void main(){vec3 c=vec3(0);float t=0.;for(int i=-14;i<=14;i++){float x=float(i),w=exp(-abs(x)*.19);vec3 s=texture(a,v+vec2(x*abs(x)*.28+x,0)*px).rgb;c+=max(s-.75,0.)*w;t+=w;}o=vec4(c/t,1);}`;
-const UFUK_SON=`in vec2 v;out vec4 o;uniform sampler2D s,h,iz;uniform vec4 SOL;
+const UFUK_SON=`in vec2 v;out vec4 o;uniform sampler2D s,h,iz;uniform vec4 SOL;uniform float si,zm,vr;
 void main(){vec4 a=texture(s,v);vec3 g=texture(h,v).rgb,y=texture(iz,v).rgb;
 vec2 t=1./vec2(textureSize(s,0));
 vec3 kom=(texture(s,v+vec2(t.x,0)).rgb+texture(s,v-vec2(t.x,0)).rgb+texture(s,v+vec2(0,t.y)).rgb+texture(s,v-vec2(0,t.y)).rgb)*.25;
 a.rgb=max(a.rgb+clamp(a.rgb-kom,-.25,.25)*.6,0.);
+// sinema katmanı (si=0 iken eski görüntü): renk sapması, yatay mercek parlaması
+vec2 d=v-.5,ka=d*dot(d,d)*.02*si;a.r=mix(a.r,texture(s,v+ka).r,si);a.b=mix(a.b,texture(s,v-ka).b,si);
 vec3 c=a.rgb+g*.85+y*vec3(.8,.82,1.)*.34;
+vec3 ak=vec3(0.);for(int i=-16;i<=16;i++){float x=float(i)/16.;ak+=max(texture(h,v+vec2(x*.42,0.)).rgb-.55,0.)*exp(-4.*x*x);}
+c+=ak*vec3(.32,.5,1.)*.1*si*(1.+vr*2.5);c*=1.+vr*.35*si;
 c*=.82;float l=max(dot(c,vec3(.27,.6,.13)),1e-4);
 vec3 A=c*(2.51*c+.03)/(c*(2.43*c+.59)+.14),B=c/l*(l*(2.51*l+.03)/(l*(2.43*l+.59)+.14));c=clamp(mix(A,B,.4),0.,1.);
+c=mix(c,c*mix(vec3(.9,.97,1.08),vec3(1.07,1.,.92),smoothstep(0.,.8,dot(c,vec3(.33)))),si);
+c*=1.-.45*si*dot(d,d);
+c+=(fract(sin(dot(gl_FragCoord.xy+zm,vec2(12.9898,78.233)))*43758.55)-.5)*.02*si*smoothstep(.02,.2,max(c.r,c.g));
+c=clamp(c,0.,1.);
 // kenarlarda sayfaya karışsın
 float e=smoothstep(0.,SOL.x,v.x)*smoothstep(0.,SOL.y,1.-v.x)*smoothstep(0.,SOL.z,v.y)*smoothstep(0.,SOL.w,1.-v.y);
 float al=max(a.a,max(c.r,max(c.g,c.b)));
@@ -1315,7 +1323,7 @@ function ufukMotor(){
   gl.useProgram(pS.p);gl.uniform1i(pS.u.U,0);gl.uniform1i(pS.u.DL,1);gl.uniform1i(pS.u.GZ,2);
   gl.useProgram(pSon.p);gl.uniform1i(pSon.u.s,3);gl.uniform1i(pSon.u.h,4);gl.uniform1i(pSon.u.iz,5);
   for(const p of [pAlt,pUst,pIz]){gl.useProgram(p.p);gl.uniform1i(p.u.a,6)}
-  let sahne=null,kat=[],izH=null;
+  let sahne=null,kat=[],izH=null,basT=-1e9,onceki=true;
   const boyutla=(w,h)=>{
     if(sahne&&sahne.w===w&&sahne.h===h)return;
     for(const x of [sahne,izH,...kat])if(x){gl.deleteTexture(x.t);gl.deleteFramebuffer(x.f)}
@@ -1336,7 +1344,10 @@ function ufukMotor(){
     gl.useProgram(pUst.p);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
     for(let i=kat.length-1;i>0;i--){bagla(6,kat[i].t);gl.uniform2f(pUst.u.px,.5/kat[i].w,.5/kat[i].h);gl.uniform1f(pUst.u.guc,.9);ciz(kat[i-1])}
     gl.disable(gl.BLEND);
-    gl.useProgram(pSon.p);bagla(3,sahne.t);bagla(4,kat[0].t);bagla(5,izH.t);gl.uniform4fv(pSon.u.SOL,P.SOL);ciz(null);
+    gl.useProgram(pSon.p);bagla(3,sahne.t);bagla(4,kat[0].t);bagla(5,izH.t);gl.uniform4fv(pSon.u.SOL,P.SOL);
+    const simdi=performance.now(),cal=!!durum().bas;if(cal&&!onceki)basT=simdi;onceki=cal;
+    gl.uniform1f(pSon.u.si,al('ufukSinema',true)?1:0);gl.uniform1f(pSon.u.zm,(simdi/42|0)%97);gl.uniform1f(pSon.u.vr,cal?Math.exp(-(simdi-basT)/900):0);
+    ciz(null);
   };
   return {cv,gl,boyutla,boya};
 }
@@ -1943,7 +1954,7 @@ function ayarlar(){
     catch(e){if(e.name!=="AbortError"&&e.code!=="declined")bildir("Yedek kaydedilemedi.")}}}):null;
 
   ekle(el("div",{className:"marka"},el("b",{textContent:"Ayarlar"})),
-    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici dort'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim==='ufuk'?'ufuk':'kadran')===k?'secili':'')))),
+    bolum('Sayaç tasarımı',a.tasarim==='ufuk'?'Olay Ufku':'Kadran',el('div',{className:'secici dort'},...[['kadran','Kadran'],['ufuk','Olay Ufku']].map(([k,t])=>dugme(t,()=>{const y=ayar();y.tasarim=k;koy('ayar',y);ciz()},(a.tasarim==='ufuk'?'ufuk':'kadran')===k?'secili':''))),el('div',{className:'secici'},...[[true,'Sinema efekti'],[false,'Eski görünüm']].map(([k,t])=>dugme(t,()=>{koy('ufukSinema',k);ciz()},al('ufukSinema',true)===k?'secili':'')))),
     bolum("Renk teması",secili,temalar),
     bolum("Süreler ve ses","Hedef "+kisa(a.hedef*60),el("p",{className:"soluk",textContent:"Süreler dakika cinsinden."}),...sureler,satir("Uyarı sesi",sesDugme),satir("Hedef uyarısı saati",uyariSaat,"12 ile 23 arası")),
     bolum("Dersler",dersler().length+" ders",...dersSatirlari,dersEkle),
