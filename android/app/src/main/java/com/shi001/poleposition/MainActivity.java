@@ -171,7 +171,9 @@ public class MainActivity extends Activity {
         public void calismaBildirimi(boolean aktif, String ders, boolean mola, double gecenMs) {
             runOnUiThread(() -> {
                 if (!aktif) {
-                    stopService(new Intent(MainActivity.this, StudyNotificationService.class));
+                    Intent stop = new Intent(MainActivity.this, StudyNotificationService.class);
+                    stop.setAction("stop");
+                    startService(stop);
                     return;
                 }
                 if (Build.VERSION.SDK_INT >= 33
