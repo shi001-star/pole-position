@@ -74,16 +74,14 @@ public class StudyNotificationService extends Service {
         String heading = isBreak ? "Mola devam ediyor" : "Çalışma devam ediyor";
         String detail = isBreak ? "Mola" : title;
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentTitle(heading)
-                .setContentText(detail + " · Pole Position")
+                .setContentText(detail)
                 .setCategory(Notification.CATEGORY_SERVICE)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
-                .setWhen(startedAt)
-                .setUsesChronometer(true)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
-                .setShowWhen(true)
+                .setShowWhen(false)
                 .setPriority(Notification.PRIORITY_LOW);
         if (contentIntent != null) builder.setContentIntent(contentIntent);
         return builder.build();
