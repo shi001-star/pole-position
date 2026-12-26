@@ -716,7 +716,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.32";
+const SURUM="10.33";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -823,6 +823,20 @@ function unutSor(){
     el('button',{textContent:'Hayır, 5 saatte durdur',onclick:durdur})));
 }
 // APK: Pomodoro ve geri sayımın biteceği an telefona bildirilir, arkadayken bildirimi Android gösterir
+let calismaBildirimImza=null;
+function calismaBildirimiEsitle(){
+  if(!window.PolePos?.calismaBildirimi)return;
+  const d=durum();
+  if(d.bas){
+    const imza=[d.bas,d.ders,d.mola?1:0].join("|");
+    if(imza===calismaBildirimImza)return;
+    calismaBildirimImza=imza;
+    window.PolePos.calismaBildirimi(true,d.ders,!!d.mola,gecen(d)*1000);
+  }else if(calismaBildirimImza!==null){
+    calismaBildirimImza=null;
+    window.PolePos.calismaBildirimi(false,"",false,0);
+  }
+}
 let alarmAn=null;
 function alarmEsitle(){
   if(!window.PolePos?.alarm)return;
@@ -930,6 +944,7 @@ function ciz(){
   sabitle();
   popUygula();
   if(yuklendi)alarmEsitle();
+  if(yuklendi)calismaBildirimiEsitle();
   if(yuklendi&&!ilkCizildi){ilkCizildi=true;if(durum().bas){uyanik(true);sesHazirla()}{const son=al("sonSurum","");if(son&&son!==SURUM)setTimeout(()=>bildir("Güncellendi · Sürüm "+SURUM),900);if(son!==SURUM)koy("sonSurum",SURUM)}if(sayfa==="sayac")acilisT0=performance.now();setTimeout(()=>document.body.classList.remove("acilis"),1400)}
 }
 const ekle=(...c)=>$("ekran").append(...c);
