@@ -74,7 +74,7 @@ public class StudyNotificationService extends Service {
         String heading = isBreak ? "Mola devam ediyor" : "Çalışma devam ediyor";
         String detail = isBreak ? "Mola" : title;
         Notification.Builder builder = new Notification.Builder(this, CHANNEL)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.notification_timer)
                 .setContentTitle(heading)
                 .setContentText(detail)
                 .setCategory(Notification.CATEGORY_SERVICE)
