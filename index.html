@@ -716,7 +716,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.30";
+const SURUM="10.31";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1735,7 +1735,7 @@ function gecmis(){
   const toplamSn=k.reduce((t,x)=>t+x.sure,0),gunler=new Set(k.map(x=>gun(x.zaman)));
   let seri=0,baslangic=gunler.has(bugun)?0:1;
   for(let i=baslangic;i<3650;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);if(gunler.has(gun(d)))seri++;else break}
-  const baslik=el("div",{className:"gpBaslik"},el("div",{},el("div",{className:"gpUstEtiket",textContent:"POLE POSITION  /  LOGBOOK"}),
+  const baslik=el("div",{className:"gpBaslik"},el("div",{},
     el("h2",{textContent:"Geçmiş"}),el("p",{textContent:"Her oturum, hedefe biraz daha yakın."})),
     el("span",{className:"gpOturumRozet",textContent:k.length+" OTURUM"}));
   const hero=el("section",{className:"gpHero"},
