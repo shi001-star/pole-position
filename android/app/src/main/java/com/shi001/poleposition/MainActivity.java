@@ -168,6 +168,28 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void calismaBildirimi(boolean aktif, String ders, boolean mola, double gecenMs) {
+            runOnUiThread(() -> {
+                if (!aktif) {
+                    Intent stop = new Intent(MainActivity.this, StudyNotificationService.class);
+                    stop.setAction("stop");
+                    startService(stop);
+                    return;
+                }
+                if (Build.VERSION.SDK_INT >= 33
+                        && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4);
+                }
+                Intent i = new Intent(MainActivity.this, StudyNotificationService.class);
+                i.putExtra("ders", ders);
+                i.putExtra("mola", mola);
+                i.putExtra("gecen_ms", Math.max(0L, (long) gecenMs));
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+            });
+        }
+
+        @JavascriptInterface
         public void kaydet(String ad, String icerik) {
             runOnUiThread(() -> {
                 bekleyenYedek = icerik;
