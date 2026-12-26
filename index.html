@@ -716,7 +716,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.36";
+const SURUM="10.37";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1460,7 +1460,7 @@ function ufukYazi(g,h){
   }
   if(o&&(o.run!==run||o.mola!==d.mola||(!g&&o.g)))k.elle=simdi;
   k.v={g,h,run,mola:d.mola,tur:d.turlar.length,t:simdi};
-  const [a,sl]=sureParca(g,h),sure=$('sure');if(sure.textContent!==a){sure.textContent=a;sure.parentNode.classList.toggle('uzun',a.length>5)}
+  const [a,sl]=sureParca(g,h),sure=$('sure');if(sure.textContent!==a)sure.textContent=a;sure.parentNode.classList.toggle('uzun',a.length>5);
   $('salise').textContent=sl?'.'+sl:'';
   const ev=d.mola?'Mola':patla?'Kuasar'+(n>1?' ×'+n:''):(!g?'Sessizlik':!run?'Zaman durdu':p<.33?'Yörüngede':p<.75?'Disk ısınıyor':'Olay ufku')+(n?' · ✦'+n:'');
   if($('tEvre').textContent!==ev)$('tEvre').textContent=ev;
