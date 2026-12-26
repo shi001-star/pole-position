@@ -716,7 +716,7 @@ const iki=n=>String(n).padStart(2,"0");
 const saat=s=>`${iki(Math.floor(s/3600))}:${iki(Math.floor(s/60)%60)}:${iki(Math.floor(s%60))}`;
 const kisa=s=>s<60?Math.floor(s)+" sn":s<3600?Math.floor(s/60)+" dk":Math.floor(s/3600)+" sa "+Math.floor(s/60)%60+" dk";
 
-const SURUM="10.29";
+const SURUM="10.30";
 // Sistem çubukları çekilince pencere küçülür ve düzen oynar. Gördüğümüz en büyük yüksekliği kilitleriz.
 (function(){
   if(!(matchMedia('(display-mode: fullscreen)').matches||matchMedia('(display-mode: standalone)').matches))return;
@@ -1736,7 +1736,7 @@ function gecmis(){
   let seri=0,baslangic=gunler.has(bugun)?0:1;
   for(let i=baslangic;i<3650;i++){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);if(gunler.has(gun(d)))seri++;else break}
   const baslik=el("div",{className:"gpBaslik"},el("div",{},el("div",{className:"gpUstEtiket",textContent:"POLE POSITION  /  LOGBOOK"}),
-    el("h2",{textContent:"Çalışma günlüğün"}),el("p",{textContent:"Her oturum, hedefe biraz daha yakın."})),
+    el("h2",{textContent:"Geçmiş"}),el("p",{textContent:"Her oturum, hedefe biraz daha yakın."})),
     el("span",{className:"gpOturumRozet",textContent:k.length+" OTURUM"}));
   const hero=el("section",{className:"gpHero"},
     el("div",{className:"gpHeroUst"},el("span",{textContent:"TOPLAM ÇALIŞMA"}),el("span",{textContent:"✦  İSTİKRAR"})),
@@ -1746,7 +1746,7 @@ function gecmis(){
       el("div",{},el("b",{textContent:String(gunler.size)}),el("span",{textContent:"ÇALIŞILAN GÜN"})),
       el("div",{},el("b",{textContent:String(k.length)}),el("span",{textContent:"OTURUM"})),
       el("div",{},el("b",{textContent:seri+" gün"}),el("span",{textContent:"GÜNCEL SERİ"}))));
-  ekle(el("div",{className:"marka"},el("b",{textContent:"Geçmiş"})),baslik,hero);
+  ekle(baslik,hero);
   const hafta=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-(6-i));return gun(d)});
   const haftaTop=hafta.map(g=>k.filter(x=>gun(x.zaman)===g).reduce((t,x)=>t+x.sure,0));
   const enYuksek=Math.max(1,...haftaTop);
